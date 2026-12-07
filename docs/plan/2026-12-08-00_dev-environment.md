@@ -110,7 +110,7 @@
 #### 4.1.2 Implementation (2026-12-08)
 
 - `.github/workflows/ci.yml`:
-  - The `cmake` job is a matrix of `ubuntu-24.04`, `ubuntu-26.04` and `macos-26` (D4, D10). On Ubuntu, it installs `build-essential`, `cmake`, `bison`, `flex`, `libboost-dev` and `zlib1g-dev` from apt. On macOS, it installs `boost` and `bison` from Homebrew, puts Homebrew's bison first in `PATH`, and sets `CMAKE_PREFIX_PATH` to the prefix of Homebrew (S14). It configures (Release), builds, and starts rcssserver (S6).
+  - The `cmake` job is a matrix of `ubuntu-24.04`, `ubuntu-26.04` and `macos-26` (D4, D10). On Ubuntu, it installs `build-essential`, `cmake`, `bison`, `flex`, `libfl-dev`, `libboost-dev` and `zlib1g-dev` from apt. `libfl-dev` has `FlexLexer.h`, which the C++ lexers include; `flex` only recommends it, and the packages are installed with `--no-install-recommends`. On macOS, it installs `boost` and `bison` from Homebrew, puts Homebrew's bison first in `PATH`, and sets `CMAKE_PREFIX_PATH` to the prefix of Homebrew (S14). It configures (Release), builds, and starts rcssserver (S6).
   - The start of rcssserver: rcssserver runs with a temporary configuration directory (`RCSS_CONF_DIR`) in a temporary working directory. It must still run after 3 seconds, and stop within 10 seconds on SIGINT.
   - The `autotools` job on `ubuntu-26.04` runs `./bootstrap`, `./configure`, `make` and `make distcheck`, and builds the tarball of `make dist` with CMake (S4).
   - No `-Werror` (D11).
@@ -161,7 +161,7 @@ Not implemented yet.
 
 #### 4.4.1 Design
 
-- README: CMake and `cmake-helper.sh` first, autotools next. Replace the badge of CircleCI with the one of GitHub Actions.
+- README: CMake and `cmake-helper.sh` first, autotools next. Replace the badge of CircleCI with the one of GitHub Actions. The packages to install on Ubuntu include `libfl-dev` (4.1.2).
 - `docs/dev/release.md` (in English): the files that have the version (`CMakeLists.txt`, `configure.ac`, NEWS), the years of the copyright, `make dist` (with `check-news`), the tag, and the release on GitHub.
 - A CI step that checks that `CMakeLists.txt` and `configure.ac` have the same version (D9).
 
@@ -239,6 +239,7 @@ Next: Phase 1 (§4.1), after Hidehisa confirms its start.
 - Implemented §4.1 (4.1.2): the CI with GitHub Actions, the removal of CircleCI, and the removal of the request for the library of Boost.System, with NEWS.
 - Decided D12 with Hidehisa during Phase 1, and removed the remains of Boost.Filesystem from the build settings.
 - The start of rcssserver in CI uses `RCSS_CONF_DIR`, not HOME (S6).
+- The Ubuntu jobs install `libfl-dev`, which has `FlexLexer.h` (4.1.2).
 - Added the removal of the warnings and `-Werror` to `docs/dev/todo.md` (D11).
 - Checked locally: the CMake build, the autotools build, `make distcheck`, the CMake build of the tarball, and the start of rcssserver (4.1.2).
 
