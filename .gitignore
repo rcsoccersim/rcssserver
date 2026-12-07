@@ -1,0 +1,65 @@
+*.o
+# the build directory of CMake
+/build/
+# the source tarball and the working directory of "make dist" and "make distcheck"
+/rcssserver-*.tar.gz
+/rcssserver-*/
+# made by the autotools build in the source tree
+/aclocal.m4
+/autom4te.cache/
+/compile
+/config.guess
+/config.h
+/config.h.in
+/config.log
+/config.status
+/config.sub
+/configure
+/depcomp
+/install-sh
+/libtool
+/ltmain.sh
+/m4/libtool.m4
+/m4/lt*.m4
+/missing
+/stamp-h1
+/ylwrap
+/src/rcssserver
+/src/rcssclient
+/src/rcsoccersim
+# the parsers and the lexers made by bison and flex
+/src/player_command_parser.cpp
+/src/player_command_parser.hpp
+/src/player_command_tok.cpp
+/rcss/clang/coach_lang_parser.cpp
+/rcss/clang/coach_lang_parser.hpp
+/rcss/clang/coach_lang_tok.cpp
+Makefile
+Makefile.in
+.deps/
+.libs/
+.dirstamp
+*.lo
+*.la
+*~
+
+# the files of Claude Code, kept by each developer
+/.claude/
+/CLAUDE.md
+# its working files (scripts, images, logs)
+/.tmp/
+# the Japanese versions of the plans and the to-do list, kept by each developer
+/docs/plan/*_ja.md
+/docs/dev/todo_ja.md
+# the placeholders that its sandbox puts in the working tree while it runs
+/.bashrc
+/.bash_profile
+/.zshrc
+/.zprofile
+/.profile
+/.gitconfig
+/.ripgreprc
+/.gitmodules
+/.idea
+/.mcp.json
+/.vscode
