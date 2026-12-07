@@ -185,8 +185,7 @@ rcssserver_LDFLAGS = \
 rcssserver_LDADD = \
 	-lrcssclangparser \
 	-lrcssconfparser \
-	-lrcssgz \
-	$(BOOST_FILESYSTEM_LIB) $(BOOST_SYSTEM_LIB)
+	-lrcssgz
 
 
 BUILT_SOURCES = \
@@ -222,8 +221,7 @@ rcssclient_SOURCES = \
 	client.cpp \
 	transport/datagrambuf.cpp
 
-rcssclient_LDADD = @RCSSCLIENT_LIBS@ \
-	$(BOOST_FILESYSTEM_LIB) $(BOOST_SYSTEM_LIB)
+rcssclient_LDADD = @RCSSCLIENT_LIBS@
 
 
 AM_CPPFLAGS = -I$(top_srcdir)

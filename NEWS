@@ -65,6 +65,11 @@
   * librcssnet and its headers (rcss/net) are no longer built or
     installed.
 
+  * The library of Boost.System is no longer required, by both CMake
+    and configure. Only the headers of Boost are used: Boost.System has
+    been header-only since Boost 1.69, and Boost 1.89 removed its stub
+    library, so that the build failed with Boost 1.89 or later.
+
 [19.0.0]
   * New prameters:
     - server::dist_noise_rate (default value: 0.0125)

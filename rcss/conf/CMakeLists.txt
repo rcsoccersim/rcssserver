@@ -9,8 +9,6 @@ add_library(RCSSConfParser SHARED
 add_library(RCSS::ConfParser ALIAS RCSSConfParser)
 
 target_link_libraries(RCSSConfParser
-  PUBLIC
-#    Boost::filesystem
   PRIVATE
     Boost::boost
 )

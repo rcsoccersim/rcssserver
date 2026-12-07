@@ -27,8 +27,6 @@ librcssconfparser_la_LDFLAGS = -version-info 18:0:0
 #    6. If any interfaces have been removed since the last public release,
 #       then set AGE to 0.
 
-#librcssconfparser_la_LIBADD = $(BOOST_FILESYSTEM_LIB)
-
 librcssconfparserincludedir = $(includedir)/rcss/conf
 
 librcssconfparserinclude_HEADERS = \

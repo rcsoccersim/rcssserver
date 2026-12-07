@@ -1,0 +1,105 @@
+name: CI
+
+# docs/plan/2026-12-08-00_dev-environment.md (SRV-01). The branches are the
+# ones of rcssmonitor, and chore/** (S2).
+on:
+  push:
+    branches: [master, develop, 'feature/**', 'fix/**', 'hotfix/**', 'chore/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The CMake builds on Ubuntu 24.04 and 26.04 and on macOS (D4, D5). Ubuntu
+  # 22.04, the oldest supported environment, is not in CI (D4). The runners
+  # are named by their versions, not *-latest, which moves to a new image
+  # now and then (S3).
+  cmake:
+    name: CMake, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the packages (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake bison flex libboost-dev zlib1g-dev
+      - name: Install the packages (macOS)
+        if: runner.os == 'macOS'
+        # The bison of macOS (2.3) is too old, so Homebrew's, which is
+        # keg-only, goes first in PATH. The flex of macOS is used, so that the
+        # lexers match its FlexLexer.h, the one on the include path (S14).
+        # CMake finds Boost of Homebrew through CMAKE_PREFIX_PATH.
+        run: |
+          brew install boost bison
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix)" >> "$GITHUB_ENV"
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
+      - name: Start rcssserver
+        # Until the smoke tests of Phase 2 (S6): rcssserver keeps running for
+        # 3 seconds, and stops on SIGINT. The configuration files go to a
+        # temporary directory (RCSS_CONF_DIR), and the game logs to the
+        # temporary working directory.
+        run: |
+          work=$(mktemp -d)
+          cd "$work"
+          RCSS_CONF_DIR="$work" "$GITHUB_WORKSPACE/build/rcssserver" > server.log 2>&1 &
+          pid=$!
+          sleep 3
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "rcssserver stopped within 3 seconds"
+            cat server.log
+            exit 1
+          fi
+          kill -INT "$pid"
+          i=0
+          while kill -0 "$pid" 2>/dev/null && [ $i -lt 10 ]; do
+            sleep 1
+            i=$((i + 1))
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "rcssserver did not stop on SIGINT"
+            kill -KILL "$pid"
+            cat server.log
+            exit 1
+          fi
+          wait "$pid"
+          cat server.log
+
+  # autotools stays as the second build system, and makes the release
+  # tarball (D3). make distcheck catches a file missing from the Makefile.am
+  # files. The tarball must also be built with CMake, the main build system
+  # (S4).
+  autotools:
+    name: autotools, distcheck, and CMake from the tarball
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool bison flex libboost-dev zlib1g-dev cmake
+      - name: Bootstrap
+        run: ./bootstrap
+      - name: Configure
+        run: ./configure
+      - name: Build
+        run: make -j"$(nproc)"
+      - name: distcheck
+        run: make distcheck
+      - name: Build the tarball with CMake
+        run: |
+          tarball=$(ls rcssserver-*.tar.gz)
+          tar xzf "$tarball" -C "$RUNNER_TEMP"
+          cmake -S "$RUNNER_TEMP/${tarball%.tar.gz}" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/build" --parallel "$(nproc)"

@@ -18,9 +18,11 @@ if(ZLIB_FOUND)
 endif()
 find_package(BISON REQUIRED)
 find_package(FLEX REQUIRED)
-#find_package(Boost COMPONENTS system filesystem REQUIRED)
-# 1.70 for boost::asio::io_context (1.66) and Boost.Beast's tcp_stream (1.70)
-find_package(Boost 1.70.0 COMPONENTS system REQUIRED)
+# 1.70 for boost::asio::io_context (1.66) and Boost.Beast's tcp_stream (1.70).
+# Only the headers are used. Boost.System has been header-only since 1.69, and
+# 1.89 removed its stub library, so it is not requested as a component
+# (docs/plan/2026-12-08-00_dev-environment.md, S5).
+find_package(Boost 1.70.0 REQUIRED)
 # boost::asio uses pthread functions
 find_package(Threads REQUIRED)
 

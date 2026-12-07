@@ -14,7 +14,7 @@
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | CI with GitHub Actions, removal of CircleCI (§4.1; D1, D3, D4, D5, S1–S6) | — | https://github.com/rcsoccersim/rcssserver/issues/163 |
+| 1 | CI with GitHub Actions, removal of CircleCI (§4.1; D1, D3, D4, D5, D10–D12, S1–S6, S14) | 4.1.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/163 |
 | 2 | CMake on a par with autotools, smoke tests with CTest (§4.2; D2, D4, D6, D7, S7–S10) | — | https://github.com/rcsoccersim/rcssserver/issues/164 |
 | 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12) | — | https://github.com/rcsoccersim/rcssserver/issues/165 |
 | 4 | README, docs/dev/release.md, the check of the versions (§4.4; D2, D9, S13) | — | https://github.com/rcsoccersim/rcssserver/issues/166 |
@@ -39,6 +39,7 @@
   - The default install prefix is CMake's default, `/usr/local`.
 - autotools: `make dist` makes the release tarball, and `check-news` checks that NEWS has the version.
 - Boost: both builds request the library of Boost.System (`find_package(Boost 1.70.0 COMPONENTS system REQUIRED)`, and `AX_BOOST_SYSTEM` with `$(BOOST_SYSTEM_LIB)` in `src/Makefile.am`). Boost.System has been header-only since Boost 1.69, and Boost 1.89 removed its empty stub library, so that the request fails with Boost 1.89 or later.
+- Boost.Filesystem is no longer used (the code uses `std::filesystem`), but its remains are in the build settings: `$(BOOST_FILESYSTEM_LIB)` in `src/Makefile.am` (empty, as configure does not check for it), and lines commented out in `configure.ac`, `rcss/CMakeLists.txt`, `rcss/conf/CMakeLists.txt` and `rcss/conf/Makefile.am`.
 - Tests: none. `src/playerparamtest.cpp` and `src/serverparamtest.cpp` are in neither build.
 - The version is in two files, `CMakeLists.txt` (`project(RCSSServer VERSION 19.0.0)`) and `configure.ac` (`AC_INIT(..., [19.0.0], ...)`), and NEWS has its own header.
 - README: the badge of CircleCI; autotools comes first, and CMake is described briefly.
@@ -54,11 +55,14 @@
 | D2 | Make CMake the main build system. Add `cmake-helper.sh` like rcssmonitor's. Update README to match | 2026-12-07 | Before the plan |
 | D3 | Keep autotools. The release tarball is still made by `make dist` (with `check-news`). CI checks the autotools build and `make distcheck` | 2026-12-08 | Before the plan |
 | D4 | The oldest supported environment is Ubuntu 22.04 (CMake 3.22, Boost 1.74), and `cmake_minimum_required` follows its CMake. CI runs on Ubuntu 24.04 and 26.04, not on 22.04 | 2026-12-08 | Before the plan |
-| D5 | CI builds on macOS too (Boost, bison and flex of Homebrew) | 2026-12-08 | Before the plan |
+| D5 | CI builds on macOS too (Boost, bison and flex of Homebrew). In Phase 1, flex is the one of macOS instead (S14) | 2026-12-08 | Before the plan |
 | D6 | Tests: smoke tests only (rcssserver starts and stops; rcssclient connects), run by CTest. Unit tests are for a later plan, and so is what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp` | 2026-12-08 | Before the plan |
 | D7 | The default install prefix of CMake is `~/.local`, as in rcssmonitor. The installed executables find the shared libraries by their RPATH | 2026-12-08 | Before the plan |
 | D8 | `cmake-helper.sh` has `dist` and `distcheck`, as rcssmonitor's has, and CI runs `distcheck`. The release tarball is still made by `make dist` (D3) | 2026-12-08 | Before the plan |
 | D9 | Write `docs/dev/release.md` (the steps of a release) in this plan, and check in CI that `CMakeLists.txt` and `configure.ac` have the same version | 2026-12-08 | Before the plan |
+| D10 | The macOS runner of CI is `macos-26` (arm64) | 2026-12-08 | At the start of Phase 1 |
+| D11 | CI does not make the warnings errors (no `-Werror`) in Phase 1. Removing the warnings and making them errors is for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 1 |
+| D12 | Remove the remains of Boost.Filesystem from the build settings. The code uses `std::filesystem` | 2026-12-08 | During Phase 1 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -69,7 +73,7 @@
 | S3 | The runners are named by their versions (`ubuntu-24.04`, `ubuntu-26.04` and a named macOS runner), not `*-latest` | `*-latest` moves to a new image now and then, and the CI would change without a change of the repository |
 | S4 | The autotools job runs on Ubuntu 26.04: `./bootstrap`, `./configure`, `make`, `make distcheck`. It also builds the tarball of `make dist` with CMake | `make distcheck` catches a file missing from the `Makefile.am` files. The release tarball must also be built with CMake, the main build system (D2, D3) |
 | S5 | Stop requesting the library of Boost.System in both builds (remove `COMPONENTS system`, `AX_BOOST_SYSTEM`, `$(BOOST_SYSTEM_LIB)` and `m4/ax_boost_system.m4`), in Phase 1 | rcssserver requires Boost 1.70 or later, where Boost.System is header-only. The request fails with Boost 1.89 or later, which Homebrew and new Ubuntu may have |
-| S6 | Until Phase 2 adds the smoke tests, the CI jobs check only that rcssserver starts, as the CircleCI did (it runs for a few seconds with a temporary HOME) | Phase 1 changes the CI only, not the build |
+| S6 | Until Phase 2 adds the smoke tests, the CI jobs check only that rcssserver starts, as the CircleCI did (it runs for a few seconds with a temporary HOME). In Phase 1, a temporary configuration directory (`RCSS_CONF_DIR`) instead of HOME: rcssserver finds the home directory from the password database, not from HOME | Phase 1 changes the CI only, not the build |
 | S7 | `cmake_minimum_required(VERSION 3.22)` | The CMake of Ubuntu 22.04 (D4) |
 | S8 | The RPATH is `$ORIGIN/../<libdir>` (as rcssmonitor sets it), and `@loader_path/../<libdir>` on macOS, where `$ORIGIN` does not work. An absolute libdir is used as it is | The installed tree can be moved. rcssmonitor has no setting for macOS, but rcssserver is built on macOS in CI (D5) |
 | S9 | The CMake option `ENABLE_RCSSCLIENT` (default `ON`) builds and installs rcssclient | The same as `--enable-rcssclient` of autotools, whose default is yes |
@@ -77,11 +81,12 @@
 | S11 | `cmake-helper.sh` has the commands of rcssmonitor's except the selection of Qt: `configure`, `build`, `test`, `run`, `install`, `uninstall`, `dist`, `distcheck`, `clean`, `help`. Its build directory is `build` | The same usage as rcssmonitor's (D2). rcssserver has no Qt |
 | S12 | `dist` and `distcheck` are taken from rcssmonitor's `cmake/Dist.cmake` and `cmake/DistCheck.cmake` (the tarball is made by `git archive` of HEAD). The new files of CMake (`cmake-helper.sh`, `cmake/*.cmake`, the tests) are added to `EXTRA_DIST`, so that the tarball of `make dist` can be built with CMake too | D8, and S4 |
 | S13 | The user-visible changes (the install prefix, rcssclient, Boost.System) are written in NEWS, in the section of 20.0.0, in the Phase that makes them | NEWS is the record of the changes for the users |
+| S14 | On macOS, Boost and bison come from Homebrew, and flex is the one of macOS. Homebrew's bison, which is keg-only, goes first in `PATH`, and `CMAKE_PREFIX_PATH` is the prefix of Homebrew, so that CMake finds Boost | The bison of macOS (2.3) is too old. The lexers are C++ lexers that include `<FlexLexer.h>`: the flex of Homebrew is keg-only, so its `FlexLexer.h` is not on the include path, and the lexers that it makes would be compiled with the `FlexLexer.h` of macOS |
 
 ### 3.3 To be decided at the start of a Phase
 
-- Phase 1: the name of the macOS runner and the packages of Homebrew. Whether a warning is an error in CI (`-Werror`).
-- Phase 2: how the smoke tests start and stop rcssserver (ports, a temporary HOME, logs), and whether they use rcssclient or another client.
+- Phase 1: the name of the macOS runner and the packages of Homebrew. Whether a warning is an error in CI (`-Werror`). Decided at the start of Phase 1: D10, D11, S14.
+- Phase 2: how the smoke tests start and stop rcssserver (ports, a temporary configuration directory, logs), and whether they use rcssclient or another client.
 - Phase 4: the structure of README, and whether the details go to a separate file (rcssmonitor has `docs/build.md`).
 
 ## 4. Design
@@ -95,16 +100,33 @@
   | Job | Runner | Content |
   |---|---|---|
   | CMake, Ubuntu 24.04 / 26.04 | `ubuntu-24.04`, `ubuntu-26.04` | Install the packages from apt, configure, build, and start rcssserver (S6) |
-  | CMake, macOS | a named macOS runner (3.3) | Install the packages from Homebrew (bison of Homebrew, since the one of macOS is too old), configure, build, and start rcssserver |
+  | CMake, macOS | `macos-26` (D10) | Install Boost and bison from Homebrew (S14), configure, build, and start rcssserver |
   | autotools | `ubuntu-26.04` | `./bootstrap`, `./configure`, `make`, `make distcheck`, and build the tarball of `make dist` with CMake (S4) |
 
 - Remove `.circleci/config.yml` (D1).
 - Remove the request for the library of Boost.System (S5). The other Boost requirements stay (1.70 or later, header-only).
 - If `make distcheck` or the CMake build of the tarball fails because of a missing file, add the file to `EXTRA_DIST`.
 
-#### 4.1.2 Implementation
+#### 4.1.2 Implementation (2026-12-08)
 
-Not implemented yet.
+- `.github/workflows/ci.yml`:
+  - The `cmake` job is a matrix of `ubuntu-24.04`, `ubuntu-26.04` and `macos-26` (D4, D10). On Ubuntu, it installs `build-essential`, `cmake`, `bison`, `flex`, `libboost-dev` and `zlib1g-dev` from apt. On macOS, it installs `boost` and `bison` from Homebrew, puts Homebrew's bison first in `PATH`, and sets `CMAKE_PREFIX_PATH` to the prefix of Homebrew (S14). It configures (Release), builds, and starts rcssserver (S6).
+  - The start of rcssserver: rcssserver runs with a temporary configuration directory (`RCSS_CONF_DIR`) in a temporary working directory. It must still run after 3 seconds, and stop within 10 seconds on SIGINT.
+  - The `autotools` job on `ubuntu-26.04` runs `./bootstrap`, `./configure`, `make` and `make distcheck`, and builds the tarball of `make dist` with CMake (S4).
+  - No `-Werror` (D11).
+- Removed `.circleci/config.yml` (D1).
+- Boost.System (S5): `find_package(Boost 1.70.0 REQUIRED)` in `CMakeLists.txt`. Removed `AX_BOOST_SYSTEM` from `configure.ac`, `$(BOOST_SYSTEM_LIB)` from `src/Makefile.am`, and `m4/ax_boost_system.m4`.
+- Boost.Filesystem (D12): removed `$(BOOST_FILESYSTEM_LIB)` from `src/Makefile.am`, and the lines commented out from `configure.ac`, `rcss/conf/Makefile.am` and `rcss/conf/CMakeLists.txt`. Removed from `rcss/CMakeLists.txt` the `target_link_libraries` of `RCSSBase`, which had nothing but the line commented out. No change for the users, so NEWS has nothing on it.
+- NEWS: the library of Boost.System is no longer required (S13).
+- Found that rcssserver finds the home directory from the password database, not from HOME, so a temporary HOME does not move its configuration files. `RCSS_CONF_DIR` does (S6).
+- `EXTRA_DIST` needed no change.
+- Checked before the commit (locally, Ubuntu 24.04):
+  - The CMake build of the working tree passes. CMake finds Boost 1.83 by its `BoostConfig.cmake`. There is one warning (`-Wshift-negative-value` in `rcss/clang/clangutil.cpp:88`), as before the change.
+  - In a copy of the working tree, `./bootstrap`, `./configure` (which no longer checks for the library of Boost.System), `make` and `make distcheck` pass, and the tarball `rcssserver-19.0.0.tar.gz` is built with CMake.
+  - The start of rcssserver (the same steps as in CI) passes for the CMake build, the autotools build and the CMake build of the tarball: rcssserver runs for 3 seconds, stops on SIGINT with the status 0, and writes its configuration files and game logs only in the temporary directory.
+  - Neither the rcssserver of CMake nor the one of autotools links a library of Boost (`readelf -d`).
+  - `.github/workflows/ci.yml` is parsed as YAML.
+  - macOS is checked in CI only.
 
 ### 4.2 Phase 2: CMake on a par with autotools, smoke tests
 
@@ -170,13 +192,13 @@ Not implemented yet.
 | `.github/workflows/ci.yml` | 1–4 | New |
 | `.circleci/config.yml` | 1 | Removed |
 | `CMakeLists.txt` | 1, 2 | Boost.System, `cmake_minimum_required`, the install prefix, the RPATH, `uninstall`, `dist`, `distcheck`, `enable_testing()` |
-| `configure.ac`, `src/Makefile.am`, `m4/ax_boost_system.m4` | 1 | Boost.System |
+| `configure.ac`, `src/Makefile.am`, `m4/ax_boost_system.m4`, `rcss/CMakeLists.txt`, `rcss/conf/CMakeLists.txt`, `rcss/conf/Makefile.am` | 1 | Boost.System, Boost.Filesystem |
 | `Makefile.am` (and others) | 1, 3 | `EXTRA_DIST` |
 | `src/CMakeLists.txt` | 2 | rcssclient |
 | `cmake/Uninstall.cmake`, `cmake/Dist.cmake`, `cmake/DistCheck.cmake` | 2, 3 | New |
 | The smoke tests (directory decided in Phase 2) | 2 | New |
 | `cmake-helper.sh` | 3 | New |
-| `NEWS` | 2 | The changes for the users |
+| `NEWS` | 1, 2 | The changes for the users |
 | `README.md` | 4 | Rewritten |
 | `docs/dev/release.md` | 4 | New |
 | `docs/dev/todo.md` | (with this plan) | New: the work left for later (§8) |
@@ -185,6 +207,7 @@ Not implemented yet.
 
 - Unit tests, and what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp` (D6). Recorded in `docs/dev/todo.md`.
 - CI on Ubuntu 22.04, the oldest supported environment (D4). Recorded in `docs/dev/todo.md`.
+- Removing the warnings and making them errors in CI (`-Werror`) (D11). Recorded in `docs/dev/todo.md`.
 - Making the release tarball with CMake, and removing autotools (D3).
 - The protection of the branches on GitHub (CI required on `develop` and `master`). It is a setting of GitHub, which Hidehisa changes after Phase 1 if needed.
 
@@ -209,3 +232,14 @@ Not implemented yet.
 - Assigned the plan ID SRV-01, and created the plan Issue (https://github.com/rcsoccersim/rcssserver/issues/162 ) and the Issues of Phase 1 to 4 (https://github.com/rcsoccersim/rcssserver/issues/163 to https://github.com/rcsoccersim/rcssserver/issues/166 ), all in the Project. No follow-up in another repository is needed (§1).
 
 Next: Phase 1 (§4.1), after Hidehisa confirms its start.
+
+### 2026-12-08: Phase 1
+
+- Decided D10 (`macos-26`) and D11 (no `-Werror`) with Hidehisa at the start of Phase 1, and S14 (bison and Boost of Homebrew, flex of macOS).
+- Implemented §4.1 (4.1.2): the CI with GitHub Actions, the removal of CircleCI, and the removal of the request for the library of Boost.System, with NEWS.
+- Decided D12 with Hidehisa during Phase 1, and removed the remains of Boost.Filesystem from the build settings.
+- The start of rcssserver in CI uses `RCSS_CONF_DIR`, not HOME (S6).
+- Added the removal of the warnings and `-Werror` to `docs/dev/todo.md` (D11).
+- Checked locally: the CMake build, the autotools build, `make distcheck`, the CMake build of the tarball, and the start of rcssserver (4.1.2).
+
+Next: push, and watch the CI. Then Hidehisa confirms Phase 1.
