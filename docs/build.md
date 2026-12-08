@@ -13,13 +13,14 @@ It can also be built with autotools (`./configure`), the build system of the pas
 | C++ compiler | C++17 | GCC or Clang |
 | CMake | 3.22 or later | |
 | Boost | 1.70 or later | Only the headers are used (Asio and Beast) |
-| bison | 3 | The bison of macOS (2.3) is too old |
+| bison | 3 | |
 | flex | | With `FlexLexer.h`, the header of the C++ lexers |
 | zlib | | |
 | Python 3 | | Optional: the smoke tests (`ctest`) |
 | autoconf, automake, libtool | | Only to build with autotools from the repository. The tarball of a release has `configure` |
 
-rcssserver is built on Ubuntu 22.04 or later and on macOS.
+rcssserver is developed and tested on Ubuntu 22.04 or later.
+Other systems are not tested. For macOS, [the steps below](#macos-not-supported) are for reference only: macOS is not supported.
 
 ## Installing the dependencies
 
@@ -33,7 +34,11 @@ sudo apt install build-essential cmake bison flex libfl-dev libboost-dev zlib1g-
 Python 3 for the tests is installed on Ubuntu by default.
 To build with autotools from the repository, also install `autoconf`, `automake` and `libtool`.
 
-### macOS
+### macOS (not supported)
+
+These steps are for reference only.
+They were checked in the past on the macOS runners of the CI of GitHub Actions, but not enough on a real Mac, and they are not checked any more.
+macOS is not supported: a problem that occurs only on macOS may not be fixed.
 
 Install the Command Line Tools of Xcode (the compiler, `make` and `flex`) and [Homebrew](https://brew.sh/), and then:
 
@@ -43,9 +48,10 @@ export PATH="$(brew --prefix bison)/bin:$PATH"
 export CMAKE_PREFIX_PATH="$(brew --prefix)"
 ```
 
-- The bison of Homebrew is keg-only: it is not in `PATH` until you put it there, as above.
+- The bison of macOS (2.3) is too old. The bison of Homebrew is keg-only: it is not in `PATH` until you put it there, as above.
 - `CMAKE_PREFIX_PATH` lets CMake find the Boost of Homebrew.
 - Use the flex of macOS, not the one of Homebrew. The lexers are compiled with the `FlexLexer.h` on the include path, which is the one of macOS, so they must be made by the flex of macOS.
+- The installed executables find the libraries by their RPATH, `@loader_path/../lib`.
 
 ## Building with CMake
 
@@ -112,7 +118,7 @@ installs these files:
 | `include/rcss` | The headers of the libraries |
 
 - No root privilege is needed for `~/.local`. For a directory such as `/usr/local`, give it by `--prefix` (or `CMAKE_INSTALL_PREFIX`), and install with `sudo`.
-- The installed executables find the libraries in `../lib` from themselves (their RPATH is `$ORIGIN/../lib`, and `@loader_path/../lib` on macOS), without `LD_LIBRARY_PATH`. The installed directory can be moved as a whole.
+- The installed executables find the libraries in `../lib` from themselves (their RPATH is `$ORIGIN/../lib`), without `LD_LIBRARY_PATH`. The installed directory can be moved as a whole.
 - On Ubuntu, `~/.profile` puts `~/.local/bin` in `PATH` if the directory exists when you log in. After the first install there, log in again, and `rcssserver` can be started by its name.
 - `rcsoccersim` starts `rcssserver` and a monitor found in `PATH` (rcssmonitor, installed separately).
 

@@ -92,7 +92,7 @@ The test `version` (`test/check_version.cmake`) checks that `CMakeLists.txt` and
 
 | Job | Runners | Steps |
 |---|---|---|
-| CMake | Ubuntu and macOS | Configure (Release), build, `ctest`, `./cmake-helper.sh distcheck` |
+| CMake | Ubuntu | Configure (Release), build, `ctest`, `./cmake-helper.sh distcheck` |
 | autotools | Ubuntu | `./bootstrap`, `./configure`, `make -j distcheck`, and the CMake build and `ctest` of the tarball of `make dist` |
 
 - The runners are named by their versions in `ci.yml`, not `*-latest`, so that the CI does not change when GitHub moves `*-latest` to a new image.
@@ -102,7 +102,7 @@ To reproduce the CI locally:
 
 - The CMake job: `./cmake-helper.sh test` and `./cmake-helper.sh distcheck`. `distcheck` makes the tarball from HEAD: commit your changes first.
 - The autotools job: in a clean copy of the repository (e.g. `git clone . ../rcssserver-check`), run `./bootstrap`, `./configure` and `make -j"$(nproc)" distcheck`. Then build the tarball `rcssserver-VERSION.tar.gz` with CMake: extract it, and run `./cmake-helper.sh test` in it.
-- macOS is checked in the CI only, unless you have a Mac ([docs/build.md](../build.md#macos)).
+- macOS is not in the CI, and is not supported. [docs/build.md](../build.md#macos-not-supported) keeps the steps for macOS for reference, which were checked while macOS was in the CI (`docs/plan/2026-12-08-00_dev-environment.md`, S14 and D23).
 
 ## Adding or removing files
 

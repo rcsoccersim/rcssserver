@@ -37,7 +37,7 @@ cmake --build build --parallel
 ./cmake-helper.sh help       # show the usage
 ```
 
-[docs/build.md](docs/build.md) describes the details: the requirements on Ubuntu and macOS, the CMake options, `cmake-helper.sh`, installing and uninstalling, the tests, and building with autotools (`./configure`).
+[docs/build.md](docs/build.md) describes the details: the requirements, the CMake options, `cmake-helper.sh`, installing and uninstalling, the tests, and building with autotools (`./configure`).
 
 ## :package: Installing
 

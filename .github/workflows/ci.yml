@@ -11,37 +11,26 @@ permissions:
   contents: read
 
 jobs:
-  # The CMake builds on Ubuntu 24.04 and 26.04 and on macOS (D4, D5). Ubuntu
-  # 22.04, the oldest supported environment, is not in CI (D4). The runners
-  # are named by their versions, not *-latest, which moves to a new image
-  # now and then (S3).
+  # The CMake builds on Ubuntu 24.04 and 26.04 (D4). Ubuntu 22.04, the oldest
+  # supported environment, is not in CI (D4), and neither is macOS, which is
+  # not tested (D23). The runners are named by their versions, not *-latest,
+  # which moves to a new image now and then (S3).
   cmake:
     name: CMake, ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04, macos-26]
+        os: [ubuntu-24.04, ubuntu-26.04]
     steps:
       - uses: actions/checkout@v5
-      - name: Install the packages (Ubuntu)
-        if: runner.os == 'Linux'
+      - name: Install the packages
         # libfl-dev has FlexLexer.h, which the C++ lexers include. flex only
         # recommends it.
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake bison flex libfl-dev libboost-dev zlib1g-dev
-      - name: Install the packages (macOS)
-        if: runner.os == 'macOS'
-        # The bison of macOS (2.3) is too old, so Homebrew's, which is
-        # keg-only, goes first in PATH. The flex of macOS is used, so that the
-        # lexers match its FlexLexer.h, the one on the include path (S14).
-        # CMake finds Boost of Homebrew through CMAKE_PREFIX_PATH.
-        run: |
-          brew install boost bison
-          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
-          echo "CMAKE_PREFIX_PATH=$(brew --prefix)" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
@@ -55,8 +44,8 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: distcheck of CMake
         # The tarball of git archive is built, tested, installed, started
-        # without LD_LIBRARY_PATH, and uninstalled (D8, S12). On every runner,
-        # so that the install with the RPATH is checked on macOS too.
+        # without LD_LIBRARY_PATH, and uninstalled (D8, S12), on every runner
+        # (S21).
         run: ./cmake-helper.sh distcheck
 
   # autotools stays as the second build system, and makes the release

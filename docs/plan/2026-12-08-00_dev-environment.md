@@ -19,6 +19,7 @@
 | 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12, S19–S22) | 4.3.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/165 |
 | 4 | README, docs/dev/release.md, the guide of the build and the tests for developers, the check of the versions (§4.4; D2, D9, D17, D19–D22, S13, S23) | 4.4.2 (2026-12-09) | https://github.com/rcsoccersim/rcssserver/issues/166 |
 | — | The autotools job of CI made faster: no build in the source tree, and `make -j distcheck` (§4.5; D18) | 4.5.2 (2026-12-08) | — |
+| — | macOS removed from the CI, and not supported (§4.6; D23) | 4.6.2 (2026-12-09) | — |
 
 ## 1. Purpose and policy
 
@@ -56,12 +57,12 @@
 | D2 | Make CMake the main build system. Add `cmake-helper.sh` like rcssmonitor's. Update README to match | 2026-12-07 | Before the plan |
 | D3 | Keep autotools. The release tarball is still made by `make dist` (with `check-news`). CI checks the autotools build and `make distcheck` | 2026-12-08 | Before the plan |
 | D4 | The oldest supported environment is Ubuntu 22.04 (CMake 3.22, Boost 1.74), and `cmake_minimum_required` follows its CMake. CI runs on Ubuntu 24.04 and 26.04, not on 22.04 | 2026-12-08 | Before the plan |
-| D5 | CI builds on macOS too (Boost, bison and flex of Homebrew). In Phase 1, flex is the one of macOS instead (S14) | 2026-12-08 | Before the plan |
+| D5 | CI builds on macOS too (Boost, bison and flex of Homebrew). In Phase 1, flex is the one of macOS instead (S14). On 2026-12-09, after Phase 4, D23 removed macOS from the CI | 2026-12-08 | Before the plan |
 | D6 | Tests: smoke tests only (rcssserver starts and stops; rcssclient connects), run by CTest. Unit tests are for a later plan, and so is what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp`. At the start of Phase 2, TCP and WebSocket are added (D15) | 2026-12-08 | Before the plan |
 | D7 | The default install prefix of CMake is `~/.local`, as in rcssmonitor. The installed executables find the shared libraries by their RPATH | 2026-12-08 | Before the plan |
 | D8 | `cmake-helper.sh` has `dist` and `distcheck`, as rcssmonitor's has, and CI runs `distcheck`. The release tarball is still made by `make dist` (D3) | 2026-12-08 | Before the plan |
 | D9 | Write `docs/dev/release.md` (the steps of a release) in this plan, and check in CI that `CMakeLists.txt` and `configure.ac` have the same version | 2026-12-08 | Before the plan |
-| D10 | The macOS runner of CI is `macos-26` (arm64) | 2026-12-08 | At the start of Phase 1 |
+| D10 | The macOS runner of CI is `macos-26` (arm64). On 2026-12-09, D23 removed it | 2026-12-08 | At the start of Phase 1 |
 | D11 | CI does not make the warnings errors (no `-Werror`) in Phase 1. Removing the warnings and making them errors is for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 1 |
 | D12 | Remove the remains of Boost.Filesystem from the build settings. The code uses `std::filesystem` | 2026-12-08 | During Phase 1 |
 | D13 | The tests of CI are in `test/`. The scripts that were in `test/` of a local working tree (the network tests of the migration to boost::asio, not in the repository) are moved to `test-connection/` by Hidehisa | 2026-12-08 | At the start of Phase 2 |
@@ -74,6 +75,7 @@
 | D20 | The guide for developers is `docs/dev/development.md`, in English only | 2026-12-09 | At the start of Phase 4 |
 | D21 | The documents do not copy values whose source is in a file, so that they need no change at each release. A version of a release is written as a placeholder (`X.Y.Z`). §0 of `docs/dev/release.md` (what is easy to forget) stays, written for any release. The minimum versions of the requirements are only in the table of `docs/build.md`. The runners of the CI and the ports of the tests are not written: the documents point to `ci.yml` and `test/CMakeLists.txt` | 2026-12-09 | During Phase 4 |
 | D22 | The CMake build that includes the `config.h` of a build of autotools in the same source tree (4.4.2) is fixed later (`docs/dev/todo.md`). Phase 4 only documents it | 2026-12-09 | During Phase 4 |
+| D23 | Remove macOS from the CI, and do not support it: rcssserver is developed and tested on Ubuntu only. Hidehisa, the maintainer, has no Mac to check a failure on, and the macOS runners of GitHub often failed to start (their capacity). `docs/build.md` keeps the steps of the build on macOS for reference, with the note that they are not checked enough on a real Mac and that macOS is not supported (at first, the documents were to drop macOS too; Hidehisa revised it during the change). The RPATH for macOS in `CMakeLists.txt` stays. Not recorded in `docs/dev/todo.md`: it is a decision not to support macOS, not work left for later. Done as a fix outside the Phases, on https://github.com/rcsoccersim/rcssserver/pull/167 before its merge, without an Issue of its own (§4.6) | 2026-12-09 | After Phase 4 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -86,20 +88,20 @@
 | S5 | Stop requesting the library of Boost.System in both builds (remove `COMPONENTS system`, `AX_BOOST_SYSTEM`, `$(BOOST_SYSTEM_LIB)` and `m4/ax_boost_system.m4`), in Phase 1 | rcssserver requires Boost 1.70 or later, where Boost.System is header-only. The request fails with Boost 1.89 or later, which Homebrew and new Ubuntu may have |
 | S6 | Until Phase 2 adds the smoke tests, the CI jobs check only that rcssserver starts, as the CircleCI did (it runs for a few seconds with a temporary HOME). In Phase 1, a temporary configuration directory (`RCSS_CONF_DIR`) instead of HOME: rcssserver finds the home directory from the password database, not from HOME | Phase 1 changes the CI only, not the build |
 | S7 | `cmake_minimum_required(VERSION 3.22)` | The CMake of Ubuntu 22.04 (D4) |
-| S8 | The RPATH is `$ORIGIN/../<libdir>` (as rcssmonitor sets it), and `@loader_path/../<libdir>` on macOS, where `$ORIGIN` does not work. An absolute libdir is used as it is | The installed tree can be moved. rcssmonitor has no setting for macOS, but rcssserver is built on macOS in CI (D5) |
+| S8 | The RPATH is `$ORIGIN/../<libdir>` (as rcssmonitor sets it), and `@loader_path/../<libdir>` on macOS, where `$ORIGIN` does not work. An absolute libdir is used as it is. The setting for macOS stays after D23, which removed macOS from the CI | The installed tree can be moved. rcssmonitor has no setting for macOS, but rcssserver is built on macOS in CI (D5) |
 | S9 | The CMake option `ENABLE_RCSSCLIENT` (default `ON`) builds and installs rcssclient | The same as `--enable-rcssclient` of autotools, whose default is yes |
 | S10 | The files that CMake installs are the same as the ones that autotools installs (except the `.la` files of libtool). The `uninstall` target is taken from rcssmonitor's `cmake/Uninstall.cmake` | The main build system must install the same things |
 | S11 | `cmake-helper.sh` has the commands of rcssmonitor's except the selection of Qt: `configure`, `build`, `test`, `run`, `install`, `uninstall`, `dist`, `distcheck`, `clean`, `help`. Its build directory is `build` | The same usage as rcssmonitor's (D2). rcssserver has no Qt |
 | S12 | `dist` and `distcheck` are taken from rcssmonitor's `cmake/Dist.cmake` and `cmake/DistCheck.cmake` (the tarball is made by `git archive` of HEAD). The new files of CMake (`cmake-helper.sh`, `cmake/*.cmake`, the tests) are added to `EXTRA_DIST`, so that the tarball of `make dist` can be built with CMake too | D8, and S4 |
 | S13 | The user-visible changes (the install prefix, rcssclient, Boost.System) are written in NEWS, in the section of 20.0.0, in the Phase that makes them | NEWS is the record of the changes for the users |
-| S14 | On macOS, Boost and bison come from Homebrew, and flex is the one of macOS. Homebrew's bison, which is keg-only, goes first in `PATH`, and `CMAKE_PREFIX_PATH` is the prefix of Homebrew, so that CMake finds Boost | The bison of macOS (2.3) is too old. The lexers are C++ lexers that include `<FlexLexer.h>`: the flex of Homebrew is keg-only, so its `FlexLexer.h` is not on the include path, and the lexers that it makes would be compiled with the `FlexLexer.h` of macOS |
+| S14 | On macOS, Boost and bison come from Homebrew, and flex is the one of macOS. Homebrew's bison, which is keg-only, goes first in `PATH`, and `CMAKE_PREFIX_PATH` is the prefix of Homebrew, so that CMake finds Boost. On 2026-12-09, D23 removed macOS from the CI; `docs/build.md` keeps these steps for reference | The bison of macOS (2.3) is too old. The lexers are C++ lexers that include `<FlexLexer.h>`: the flex of Homebrew is keg-only, so its `FlexLexer.h` is not on the include path, and the lexers that it makes would be compiled with the `FlexLexer.h` of macOS |
 | S15 | Each smoke test uses its own fixed ports, from its base port to the base port + 3: 16000 (start and stop), 16010 (TCP), 16020 (WebSocket) and 16030 (rcssclient) | The tests can run at the same time (`ctest -j`), and they avoid the default ports (6000 to 6002) of a server that may be running |
 | S16 | A smoke test knows that the server is ready when the server replies to the init of a player over UDP, which the test sends again and again. The tests of rcssclient, TCP and WebSocket send it as another team, so that their player is the first of its team | The line "Hit CTRL-C to exit" is not flushed when the output goes to a file, so it may come only at the end |
 | S17 | Set the policy CMP0167 to NEW, so that `find_package(Boost)` uses `BoostConfig.cmake` of Boost | CMake 3.30 or later (on the runners of CI) warns that the FindBoost module is removed. Every Boost from 1.70 has `BoostConfig.cmake`, with the target `Boost::boost` |
 | S18 | Add `cmake/Uninstall.cmake` and the files of `test/` to `EXTRA_DIST` in Phase 2, which adds them, instead of Phase 3 (S12) | CI builds the tarball of `make dist` with CMake (S4), and `add_subdirectory(test)` needs `test/CMakeLists.txt` |
 | S19 | `./cmake-helper.sh run` runs `build/rcssserver` in the project root, as rcssmonitor's runs rcssmonitor there. The `.gitignore` ignores the logs that rcssserver writes in the current directory by default: `/*.rcg`, `/*.rcl`, `/*.kwy`, and the compressed game logs and text logs (`.gz`) | The paths in the arguments are relative to the project root, as for the other commands. The game log and the text log are on by default, and would show up in `git status` |
 | S20 | `.gitattributes` excludes the development files from the tarball of `git archive` (`export-ignore`): `.gitattributes`, `.gitignore`, `.github`, `docs/plan` and `docs/dev`, as in rcssmonitor | The tarball of `make dist` does not have them either |
-| S21 | CI runs `./cmake-helper.sh distcheck` in every job of `cmake` (Ubuntu 24.04, 26.04 and macOS), after the tests, instead of only on Ubuntu 26.04 (4.3.1) | Nothing else checks the install, the RPATH (`@loader_path`) and `uninstall` on macOS. The build directory of the job is used, so `cmake-helper.sh` does not configure again |
+| S21 | CI runs `./cmake-helper.sh distcheck` in every job of `cmake` (Ubuntu 24.04, 26.04 and macOS), after the tests, instead of only on Ubuntu 26.04 (4.3.1). Since D23, the jobs of `cmake` are on Ubuntu only | Nothing else checks the install, the RPATH (`@loader_path`) and `uninstall` on macOS. The build directory of the job is used, so `cmake-helper.sh` does not configure again |
 | S22 | `distcheck` checks that the installed rcssserver starts without `LD_LIBRARY_PATH` by `rcssserver --help`, with `RCSS_CONF_DIR` in its work directory. The output must begin with `rcssserver-VERSION` and have the usage. `--help` exits with 1 | rcssserver has no `--version`, which rcssmonitor's `distcheck` uses here. The libraries are loaded before `main` runs, so the output shows that they are found |
 | S23 | The check of the versions (D9) is the CTest test `version` (`test/check_version.cmake`, run by `cmake -P`), instead of a step of CI (4.4.1). It also checks that the first 15 lines of NEWS have the version, as `check-news` of `make dist` does | The test runs in every CMake job of CI, in `distcheck`, on the tarball of `make dist`, and locally by `./cmake-helper.sh test`. It needs no Python. The check of NEWS tells a developer who builds with CMake only what `make dist` would refuse |
 
@@ -281,6 +283,25 @@
   - The tarball has the same 293 files as the one made after the build in the source tree.
   - `.github/workflows/ci.yml` is parsed as YAML.
 
+### 4.6 CI and documents: macOS removed from the CI (not a Phase)
+
+#### 4.6.1 Design
+
+- Hidehisa has no Mac, so a failure only on macOS can be fixed only by trying in the CI. In the runs of the CI for Phase 4 and for https://github.com/rcsoccersim/rcssserver/pull/167 , the macOS job did not start ("The job was not acquired by Runner of type hosted even after multiple attempts"), and passed only when it was run again.
+- Remove macOS from the CI, and write in the documents that macOS is not supported. Keep the steps for macOS in `docs/build.md` for reference (D23).
+
+#### 4.6.2 Implementation (2026-12-09)
+
+- `.github/workflows/ci.yml`: removed `macos-26` from the matrix of the `cmake` job, and the step that installed the packages of Homebrew. The step that installs the packages of apt has no condition now.
+- `docs/build.md`: the requirements say that rcssserver is developed and tested on Ubuntu, and that macOS is not supported. The section of macOS is "macOS (not supported)": the steps are for reference, were checked in the CI in the past but not enough on a real Mac, and are not checked any more. The note on the bison of macOS moved from the table of the requirements to the section.
+- `docs/dev/development.md`: the table of the CI has Ubuntu only. It points to the section of macOS of `docs/build.md`.
+- `README.md`: the pointer to `docs/build.md` no longer names macOS.
+- `docs/dev/todo.md`: the item of the warnings no longer points to the warnings of macOS in the log of the CI.
+- `CMakeLists.txt` is unchanged: the RPATH for macOS (`@loader_path`) stays.
+- Checked before the commit (locally):
+  - `.github/workflows/ci.yml` is parsed as YAML, and has no step for macOS.
+  - The relative links of the documents and their anchors, including the ones to the section of macOS, point to files and headings that exist.
+
 ## 5. Phases
 
 | # | Work | Completion criteria |
@@ -292,10 +313,10 @@
 
 ## 6. Tests
 
-- CI (Phase 1 and later): the CMake builds on Ubuntu 24.04, Ubuntu 26.04 and macOS, the autotools build and `make distcheck`, and the CMake build of the tarball of `make dist`.
+- CI (Phase 1 and later): the CMake builds on Ubuntu 24.04, Ubuntu 26.04 and macOS (until D23), the autotools build and `make distcheck`, and the CMake build of the tarball of `make dist`.
 - Smoke tests (Phase 2 and later), run by `ctest` locally and in CI.
 - Local checks in the sandbox (Ubuntu 24.04): the CMake build, the autotools build in a copy of the working tree in the scratchpad, `ctest`, the install with `DESTDIR`, and the commands of `cmake-helper.sh`.
-- macOS is checked in CI only.
+- macOS was checked in CI only, until D23 removed it from the CI.
 
 ## 7. Files to change (expected)
 
@@ -333,7 +354,7 @@
 ## 9. Risks
 
 - Ubuntu 22.04 is not checked by CI (D4). A use of a feature of CMake newer than 3.22, or of Boost newer than 1.74, is not caught. `cmake_minimum_required(VERSION 3.22)` does not stop the use of newer commands.
-- A failure only on macOS cannot be reproduced locally. It is fixed by trying in CI.
+- macOS is not tested since D23. A change that breaks the build on macOS is not caught, and the steps for macOS in `docs/build.md` may become wrong.
 - The tarball of `make dist` may lack files that the CMake build needs. The CMake build of the tarball in CI (S4) finds them.
 
 ## 10. Record
@@ -401,3 +422,11 @@ Next: push, and watch the CI. Then Phase 4 (§4.4), after Hidehisa confirms its 
 - Checked locally: the five tests, the test `version` when the versions differ, `distcheck`, `make distcheck` and the CMake build of its tarball, and the links of the documents (4.4.2).
 
 Next: push, and watch the CI. Then Hidehisa reads README, `docs/build.md`, `docs/dev/development.md` and `docs/dev/release.md`, and confirms Phase 4. Then the pull request into develop.
+
+### 2026-12-09: macOS removed from the CI
+
+- Decided D23 with Hidehisa after Phase 4, while https://github.com/rcsoccersim/rcssserver/pull/167 was open: macOS is removed from the CI and is not supported, and `docs/build.md` keeps the steps for macOS for reference. A fix outside the Phases, without an Issue of its own.
+- Implemented §4.6 (4.6.2), and added a row without a Phase to "Phases and Issues". Added the history to D5, D10, S8, S14 and S21, and changed §6 and §9.
+- Checked locally: the YAML of the CI, and the links of the documents (4.6.2).
+
+Next: push to the branch of https://github.com/rcsoccersim/rcssserver/pull/167 , and watch the CI of the pull request. Then the merge into develop.
