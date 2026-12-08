@@ -60,7 +60,8 @@ jobs:
   # autotools stays as the second build system, and makes the release
   # tarball (D3). make distcheck catches a file missing from the Makefile.am
   # files. The tarball must also be built with CMake, the main build system
-  # (S4).
+  # (S4). There is no build in the source tree before make distcheck, which
+  # builds the tarball out of the source tree by itself (D18).
   autotools:
     name: autotools, distcheck, and CMake from the tarball
     runs-on: ubuntu-26.04
@@ -76,10 +77,9 @@ jobs:
         run: ./bootstrap
       - name: Configure
         run: ./configure
-      - name: Build
-        run: make -j"$(nproc)"
       - name: distcheck
-        run: make distcheck
+        # -j is passed to the inner builds of make distcheck too (D18)
+        run: make -j"$(nproc)" distcheck
       - name: Build and test the tarball with CMake
         run: |
           tarball=$(ls rcssserver-*.tar.gz)

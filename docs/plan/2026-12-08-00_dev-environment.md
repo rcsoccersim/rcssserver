@@ -18,6 +18,7 @@
 | 2 | CMake on a par with autotools, smoke tests with CTest (§4.2; D2, D4, D6, D7, D13–D16, S7–S10, S15–S18) | 4.2.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/164 |
 | 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12, S19–S22) | 4.3.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/165 |
 | 4 | README, docs/dev/release.md, the guide of the build and the tests for developers, the check of the versions (§4.4; D2, D9, D17, S13) | — | https://github.com/rcsoccersim/rcssserver/issues/166 |
+| — | The autotools job of CI made faster: no build in the source tree, and `make -j distcheck` (§4.5; D18) | 4.5.2 (2026-12-08) | — |
 
 ## 1. Purpose and policy
 
@@ -68,6 +69,7 @@
 | D15 | The smoke tests check that the server starts, replies to a player over UDP and stops, that rcssclient connects, and that players connect over TCP and WebSocket | 2026-12-08 | At the start of Phase 2 |
 | D16 | Updating the scripts of `test-connection/`, putting them in the repository, and running some of them in CI are for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 2 |
 | D17 | Write the steps of the build and the tests for developers in a file under `docs/dev/`, in Phase 4. Its name and content are decided at the start of Phase 4 | 2026-12-08 | At the end of Phase 2 |
+| D18 | The autotools job of CI does not build in the source tree before `make distcheck`, and runs `make distcheck` with `-j`. The build in the source tree is no longer checked in CI: `make distcheck` checks the build out of the source tree, which is stricter. This is done as a fix of CI outside the Phases, before Phase 4, without an Issue of its own (§4.5) | 2026-12-08 | After Phase 3 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -76,7 +78,7 @@
 | S1 | Add CI first (Phase 1), with the builds as they are | So that CI checks the changes of the later Phases |
 | S2 | CI runs on a push to `master`, `develop`, `feature/**`, `fix/**`, `hotfix/**` and `chore/**`, and on a pull request | The same as rcssmonitor, plus `chore/**`, which this repository uses (https://github.com/rcsoccersim/rcssserver/pull/161 ) |
 | S3 | The runners are named by their versions (`ubuntu-24.04`, `ubuntu-26.04` and a named macOS runner), not `*-latest` | `*-latest` moves to a new image now and then, and the CI would change without a change of the repository |
-| S4 | The autotools job runs on Ubuntu 26.04: `./bootstrap`, `./configure`, `make`, `make distcheck`. It also builds the tarball of `make dist` with CMake | `make distcheck` catches a file missing from the `Makefile.am` files. The release tarball must also be built with CMake, the main build system (D2, D3) |
+| S4 | The autotools job runs on Ubuntu 26.04: `./bootstrap`, `./configure`, `make`, `make distcheck`. It also builds the tarball of `make dist` with CMake. On 2026-12-08, after Phase 3, D18 removed `make` before `make distcheck` | `make distcheck` catches a file missing from the `Makefile.am` files. The release tarball must also be built with CMake, the main build system (D2, D3) |
 | S5 | Stop requesting the library of Boost.System in both builds (remove `COMPONENTS system`, `AX_BOOST_SYSTEM`, `$(BOOST_SYSTEM_LIB)` and `m4/ax_boost_system.m4`), in Phase 1 | rcssserver requires Boost 1.70 or later, where Boost.System is header-only. The request fails with Boost 1.89 or later, which Homebrew and new Ubuntu may have |
 | S6 | Until Phase 2 adds the smoke tests, the CI jobs check only that rcssserver starts, as the CircleCI did (it runs for a few seconds with a temporary HOME). In Phase 1, a temporary configuration directory (`RCSS_CONF_DIR`) instead of HOME: rcssserver finds the home directory from the password database, not from HOME | Phase 1 changes the CI only, not the build |
 | S7 | `cmake_minimum_required(VERSION 3.22)` | The CMake of Ubuntu 22.04 (D4) |
@@ -236,6 +238,21 @@
 
 Not implemented yet.
 
+### 4.5 CI: the autotools job made faster (not a Phase)
+
+#### 4.5.1 Design
+
+- In the run of CI for Phase 3, the autotools job took 5m29s, the longest of the jobs. `make distcheck` took 2m39s, because it was run without `-j` and built the tarball with one job. The build in the source tree before it took 1m16s.
+- Remove the build in the source tree, and run `make -j"$(nproc)" distcheck` (D18). `-j` is passed to the inner builds of `make distcheck`.
+
+#### 4.5.2 Implementation (2026-12-08)
+
+- `.github/workflows/ci.yml`: removed the step "Build" of the `autotools` job. The step "distcheck" runs `make -j"$(nproc)" distcheck` (D18).
+- Checked before the commit (locally, Ubuntu 24.04), in a copy of the working tree:
+  - `./bootstrap`, `./configure` and `make -j4 distcheck` (4 jobs, as the runners of CI have 4 CPUs) pass without a build before them. `make -j4 distcheck` took 39 seconds.
+  - The tarball has the same 293 files as the one made after the build in the source tree.
+  - `.github/workflows/ci.yml` is parsed as YAML.
+
 ## 5. Phases
 
 | # | Work | Completion criteria |
@@ -334,3 +351,11 @@ Next: push, and watch the CI. Then Hidehisa confirms Phase 2.
 - Checked locally: every command of `cmake-helper.sh`, `distcheck`, `make distcheck`, and `cmake-helper.sh` in the tarball of `make dist` (4.3.2).
 
 Next: push, and watch the CI. Then Hidehisa confirms Phase 3.
+
+### 2026-12-08: The autotools job of CI made faster
+
+- Decided D18 with Hidehisa after Phase 3: no build in the source tree before `make distcheck`, and `make distcheck` with `-j`, as a fix of CI outside the Phases, without an Issue of its own.
+- Implemented §4.5 (4.5.2), and added a row without a Phase to "Phases and Issues".
+- Checked locally: `make -j4 distcheck` without a build before it, and the files in its tarball (4.5.2).
+
+Next: push, and watch the CI. Then Phase 4 (§4.4), after Hidehisa confirms its start.
