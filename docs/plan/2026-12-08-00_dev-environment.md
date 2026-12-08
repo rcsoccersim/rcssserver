@@ -15,7 +15,7 @@
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
 | 1 | CI with GitHub Actions, removal of CircleCI (§4.1; D1, D3, D4, D5, D10–D12, S1–S6, S14) | 4.1.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/163 |
-| 2 | CMake on a par with autotools, smoke tests with CTest (§4.2; D2, D4, D6, D7, S7–S10) | — | https://github.com/rcsoccersim/rcssserver/issues/164 |
+| 2 | CMake on a par with autotools, smoke tests with CTest (§4.2; D2, D4, D6, D7, D13–D16, S7–S10, S15–S18) | 4.2.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/164 |
 | 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12) | — | https://github.com/rcsoccersim/rcssserver/issues/165 |
 | 4 | README, docs/dev/release.md, the check of the versions (§4.4; D2, D9, S13) | — | https://github.com/rcsoccersim/rcssserver/issues/166 |
 
@@ -56,13 +56,17 @@
 | D3 | Keep autotools. The release tarball is still made by `make dist` (with `check-news`). CI checks the autotools build and `make distcheck` | 2026-12-08 | Before the plan |
 | D4 | The oldest supported environment is Ubuntu 22.04 (CMake 3.22, Boost 1.74), and `cmake_minimum_required` follows its CMake. CI runs on Ubuntu 24.04 and 26.04, not on 22.04 | 2026-12-08 | Before the plan |
 | D5 | CI builds on macOS too (Boost, bison and flex of Homebrew). In Phase 1, flex is the one of macOS instead (S14) | 2026-12-08 | Before the plan |
-| D6 | Tests: smoke tests only (rcssserver starts and stops; rcssclient connects), run by CTest. Unit tests are for a later plan, and so is what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp` | 2026-12-08 | Before the plan |
+| D6 | Tests: smoke tests only (rcssserver starts and stops; rcssclient connects), run by CTest. Unit tests are for a later plan, and so is what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp`. At the start of Phase 2, TCP and WebSocket are added (D15) | 2026-12-08 | Before the plan |
 | D7 | The default install prefix of CMake is `~/.local`, as in rcssmonitor. The installed executables find the shared libraries by their RPATH | 2026-12-08 | Before the plan |
 | D8 | `cmake-helper.sh` has `dist` and `distcheck`, as rcssmonitor's has, and CI runs `distcheck`. The release tarball is still made by `make dist` (D3) | 2026-12-08 | Before the plan |
 | D9 | Write `docs/dev/release.md` (the steps of a release) in this plan, and check in CI that `CMakeLists.txt` and `configure.ac` have the same version | 2026-12-08 | Before the plan |
 | D10 | The macOS runner of CI is `macos-26` (arm64) | 2026-12-08 | At the start of Phase 1 |
 | D11 | CI does not make the warnings errors (no `-Werror`) in Phase 1. Removing the warnings and making them errors is for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 1 |
 | D12 | Remove the remains of Boost.Filesystem from the build settings. The code uses `std::filesystem` | 2026-12-08 | During Phase 1 |
+| D13 | The tests of CI are in `test/`. The scripts that were in `test/` of a local working tree (the network tests of the migration to boost::asio, not in the repository) are moved to `test-connection/` by Hidehisa | 2026-12-08 | At the start of Phase 2 |
+| D14 | The smoke tests are written in Python 3 with its standard library only. If Python 3 is not found, CMake does not add them, and the build goes on | 2026-12-08 | At the start of Phase 2 |
+| D15 | The smoke tests check that the server starts, replies to a player over UDP and stops, that rcssclient connects, and that players connect over TCP and WebSocket | 2026-12-08 | At the start of Phase 2 |
+| D16 | Updating the scripts of `test-connection/`, putting them in the repository, and running some of them in CI are for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 2 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -82,11 +86,15 @@
 | S12 | `dist` and `distcheck` are taken from rcssmonitor's `cmake/Dist.cmake` and `cmake/DistCheck.cmake` (the tarball is made by `git archive` of HEAD). The new files of CMake (`cmake-helper.sh`, `cmake/*.cmake`, the tests) are added to `EXTRA_DIST`, so that the tarball of `make dist` can be built with CMake too | D8, and S4 |
 | S13 | The user-visible changes (the install prefix, rcssclient, Boost.System) are written in NEWS, in the section of 20.0.0, in the Phase that makes them | NEWS is the record of the changes for the users |
 | S14 | On macOS, Boost and bison come from Homebrew, and flex is the one of macOS. Homebrew's bison, which is keg-only, goes first in `PATH`, and `CMAKE_PREFIX_PATH` is the prefix of Homebrew, so that CMake finds Boost | The bison of macOS (2.3) is too old. The lexers are C++ lexers that include `<FlexLexer.h>`: the flex of Homebrew is keg-only, so its `FlexLexer.h` is not on the include path, and the lexers that it makes would be compiled with the `FlexLexer.h` of macOS |
+| S15 | Each smoke test uses its own fixed ports, from its base port to the base port + 3: 16000 (start and stop), 16010 (TCP), 16020 (WebSocket) and 16030 (rcssclient) | The tests can run at the same time (`ctest -j`), and they avoid the default ports (6000 to 6002) of a server that may be running |
+| S16 | A smoke test knows that the server is ready when the server replies to the init of a player over UDP, which the test sends again and again. The tests of rcssclient, TCP and WebSocket send it as another team, so that their player is the first of its team | The line "Hit CTRL-C to exit" is not flushed when the output goes to a file, so it may come only at the end |
+| S17 | Set the policy CMP0167 to NEW, so that `find_package(Boost)` uses `BoostConfig.cmake` of Boost | CMake 3.30 or later (on the runners of CI) warns that the FindBoost module is removed. Every Boost from 1.70 has `BoostConfig.cmake`, with the target `Boost::boost` |
+| S18 | Add `cmake/Uninstall.cmake` and the files of `test/` to `EXTRA_DIST` in Phase 2, which adds them, instead of Phase 3 (S12) | CI builds the tarball of `make dist` with CMake (S4), and `add_subdirectory(test)` needs `test/CMakeLists.txt` |
 
 ### 3.3 To be decided at the start of a Phase
 
 - Phase 1: the name of the macOS runner and the packages of Homebrew. Whether a warning is an error in CI (`-Werror`). Decided at the start of Phase 1: D10, D11, S14.
-- Phase 2: how the smoke tests start and stop rcssserver (ports, a temporary configuration directory, logs), and whether they use rcssclient or another client.
+- Phase 2: how the smoke tests start and stop rcssserver (ports, a temporary configuration directory, logs), and whether they use rcssclient or another client. Decided at the start of Phase 2: D13–D15, S15, S16.
 - Phase 4: the structure of README, and whether the details go to a separate file (rcssmonitor has `docs/build.md`).
 
 ## 4. Design
@@ -140,9 +148,34 @@
 - `enable_testing()` and the smoke tests (D6). The CI jobs of CMake (Ubuntu and macOS) run `ctest`, in place of the start of rcssserver of Phase 1.
 - NEWS (S13).
 
-#### 4.2.2 Implementation
+#### 4.2.2 Implementation (2026-12-08)
 
-Not implemented yet.
+- `CMakeLists.txt`:
+  - `cmake_minimum_required(VERSION 3.22)` (S7), and the policy CMP0167 set to NEW (S17).
+  - The option `ENABLE_RCSSCLIENT` (default `ON`) (S9).
+  - The default install prefix is `$HOME/.local` when `CMAKE_INSTALL_PREFIX` is not given (D7). It is set before `include(GNUInstallDirs)`.
+  - `CMAKE_INSTALL_RPATH` is `$ORIGIN/../<libdir>`, `@loader_path/../<libdir>` on macOS, or the libdir if it is absolute (S8).
+  - The `uninstall` target runs `cmake/Uninstall.cmake` with the package's own directories `rcss/clang`, `rcss/conf`, `rcss/gzip` and `rcss` (S10).
+  - `enable_testing()` and `add_subdirectory(test)` (D6).
+- `src/CMakeLists.txt`: rcssclient is built and installed if `ENABLE_RCSSCLIENT` is on (S9).
+- `cmake/Uninstall.cmake`: taken from rcssmonitor's, with the minimum version 3.22. It keeps `include/rcss` while it has files, e.g. the headers of rcssmonitor (`include/rcss/rcg`).
+- `test/smoke_test.py` (D14, D15): the tests `start_stop` (the init of a player over UDP, SIGINT, the exit status 0, and the game log and the text log), `rcssclient`, `tcp` and `websocket`. The server runs in a temporary directory, which is also `RCSS_CONF_DIR`. The directory is removed if the test passes, and kept with the output of the server shown otherwise. The readiness is checked by UDP (S16).
+- `test/CMakeLists.txt`: the four tests, with their base ports (S15) and a timeout of 60 seconds. The test of rcssclient only with `ENABLE_RCSSCLIENT`. None if Python 3 is not found (D14).
+- `Makefile.am`: `cmake/Uninstall.cmake`, `test/CMakeLists.txt` and `test/smoke_test.py` in `EXTRA_DIST` (S18).
+- `.github/workflows/ci.yml`: the `cmake` job runs `ctest` in place of the start of rcssserver of Phase 1 (S6). The `autotools` job also runs `ctest` on the CMake build of the tarball.
+- NEWS: the changes of the CMake build (S13).
+- The files that CMake installs were already the same as autotools', except rcssclient and the `.la` files. `libX.so` points to `libX.so.N` with CMake and to `libX.so.N.0.0` with libtool, and both reach the same file.
+- `docs/dev/todo.md`: the scripts of `test-connection/` (D16).
+- Checked before the commit (locally, Ubuntu 24.04):
+  - The CMake build passes, with one warning as before. The default install prefix in the cache is `~/.local`.
+  - `ctest`: the four smoke tests pass (about 0.2 seconds each, with `-j4`). A test fails, with the output of the server, if the server exits at once.
+  - Installed to a temporary prefix: `bin/rcssserver`, `bin/rcssclient` and the libraries have the RUNPATH `$ORIGIN/../lib`. The installed rcssserver finds the libraries without `LD_LIBRARY_PATH` (`ldd`), runs for 3 seconds and stops on SIGINT with the status 0.
+  - The `uninstall` target removes all the installed files and the empty `include/rcss`, and leaves the empty `bin`, `include` and `lib`.
+  - With `-DENABLE_RCSSCLIENT=OFF`, rcssclient is not built, and there are three tests.
+  - Installed with `DESTDIR`, CMake installs the same 45 files as autotools, except the three `.la` files.
+  - In a copy of the working tree, `./bootstrap`, `./configure`, `make` and `make distcheck` pass. The tarball has `cmake/Uninstall.cmake`, `test/CMakeLists.txt` and `test/smoke_test.py`, is built with CMake, and `ctest` passes on it.
+  - `.github/workflows/ci.yml` is parsed as YAML.
+  - macOS, and CMake 3.30 or later (S17), are checked in CI only.
 
 ### 4.3 Phase 3: cmake-helper.sh, dist and distcheck
 
@@ -193,10 +226,10 @@ Not implemented yet.
 | `.circleci/config.yml` | 1 | Removed |
 | `CMakeLists.txt` | 1, 2 | Boost.System, `cmake_minimum_required`, the install prefix, the RPATH, `uninstall`, `dist`, `distcheck`, `enable_testing()` |
 | `configure.ac`, `src/Makefile.am`, `m4/ax_boost_system.m4`, `rcss/CMakeLists.txt`, `rcss/conf/CMakeLists.txt`, `rcss/conf/Makefile.am` | 1 | Boost.System, Boost.Filesystem |
-| `Makefile.am` (and others) | 1, 3 | `EXTRA_DIST` |
+| `Makefile.am` (and others) | 1–3 | `EXTRA_DIST` |
 | `src/CMakeLists.txt` | 2 | rcssclient |
 | `cmake/Uninstall.cmake`, `cmake/Dist.cmake`, `cmake/DistCheck.cmake` | 2, 3 | New |
-| The smoke tests (directory decided in Phase 2) | 2 | New |
+| `test/CMakeLists.txt`, `test/smoke_test.py` | 2 | New: the smoke tests (D13) |
 | `cmake-helper.sh` | 3 | New |
 | `NEWS` | 1, 2 | The changes for the users |
 | `README.md` | 4 | Rewritten |
@@ -208,6 +241,7 @@ Not implemented yet.
 - Unit tests, and what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp` (D6). Recorded in `docs/dev/todo.md`.
 - CI on Ubuntu 22.04, the oldest supported environment (D4). Recorded in `docs/dev/todo.md`.
 - Removing the warnings and making them errors in CI (`-Werror`) (D11). Recorded in `docs/dev/todo.md`.
+- Updating the scripts of `test-connection/`, putting them in the repository, and running some of them in CI (D16). Recorded in `docs/dev/todo.md`.
 - Making the release tarball with CMake, and removing autotools (D3).
 - The protection of the branches on GitHub (CI required on `develop` and `master`). It is a setting of GitHub, which Hidehisa changes after Phase 1 if needed.
 
@@ -244,3 +278,13 @@ Next: Phase 1 (§4.1), after Hidehisa confirms its start.
 - Checked locally: the CMake build, the autotools build, `make distcheck`, the CMake build of the tarball, and the start of rcssserver (4.1.2).
 
 Next: push, and watch the CI. Then Hidehisa confirms Phase 1.
+
+### 2026-12-08: Phase 2
+
+- Decided D13 (the tests in `test/`), D14 (Python 3), D15 (start and stop, rcssclient, TCP and WebSocket) and D16 (`test-connection/` for later) with Hidehisa at the start of Phase 2, and S15 (the ports) and S16 (the readiness by UDP).
+- Implemented §4.2 (4.2.2): CMake 3.22, the install prefix `~/.local`, the RPATH, rcssclient, `uninstall`, and the smoke tests run by `ctest` locally and in CI, with NEWS.
+- Set CMP0167 to NEW (S17), and added the new files to `EXTRA_DIST` in this Phase (S18).
+- Added the scripts of `test-connection/` to `docs/dev/todo.md` (D16).
+- Checked locally: the build, `ctest`, the install and the start without `LD_LIBRARY_PATH`, `uninstall`, `ENABLE_RCSSCLIENT=OFF`, the installed files compared with autotools, `make distcheck`, and the CMake build and `ctest` of the tarball (4.2.2).
+
+Next: push, and watch the CI. Then Hidehisa confirms Phase 2.

@@ -9,10 +9,15 @@ SUBDIRS = \
 	src \
 	.
 
+# The files of the CMake build are in the tarball too, so that it can be
+# built with CMake (docs/plan/2026-12-08-00_dev-environment.md, S12).
 EXTRA_DIST = \
 	README.md \
 	CMakeLists.txt \
-	config.h.cmake
+	config.h.cmake \
+	cmake/Uninstall.cmake \
+	test/CMakeLists.txt \
+	test/smoke_test.py
 
 CLEANFILES = \
 	*~ \

@@ -132,23 +132,30 @@ set_target_properties(RCSSServer
     RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}
 )
 
+# rcssclient, a sample client (ENABLE_RCSSCLIENT, the same as
+# --enable-rcssclient of configure)
+if(ENABLE_RCSSCLIENT)
+  add_executable(RCSSClient
+      client.cpp
+      transport/datagrambuf.cpp
+  )
 
-add_executable(RCSSClient
-    client.cpp
-    transport/datagrambuf.cpp
-)
+  target_link_libraries(RCSSClient
+    PRIVATE
+      Boost::boost
+      Threads::Threads
+  )
 
-target_link_libraries(RCSSClient
-  PRIVATE
-    Boost::boost
-    Threads::Threads
-)
+  set_target_properties(RCSSClient
+    PROPERTIES
+      RUNTIME_OUTPUT_NAME "rcssclient"
+      RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}
+  )
 
-set_target_properties(RCSSClient
-  PROPERTIES
-    RUNTIME_OUTPUT_NAME "rcssclient"
-    RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}
-)
+  install(TARGETS RCSSClient
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()
 
 set(prefix ${CMAKE_INSTALL_PREFIX})
 set(exec_prefix ${CMAKE_INSTALL_PREFIX})

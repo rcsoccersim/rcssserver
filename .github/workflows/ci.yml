@@ -46,36 +46,11 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
-      - name: Start rcssserver
-        # Until the smoke tests of Phase 2 (S6): rcssserver keeps running for
-        # 3 seconds, and stops on SIGINT. The configuration files go to a
-        # temporary directory (RCSS_CONF_DIR), and the game logs to the
-        # temporary working directory.
-        run: |
-          work=$(mktemp -d)
-          cd "$work"
-          RCSS_CONF_DIR="$work" "$GITHUB_WORKSPACE/build/rcssserver" > server.log 2>&1 &
-          pid=$!
-          sleep 3
-          if ! kill -0 "$pid" 2>/dev/null; then
-            echo "rcssserver stopped within 3 seconds"
-            cat server.log
-            exit 1
-          fi
-          kill -INT "$pid"
-          i=0
-          while kill -0 "$pid" 2>/dev/null && [ $i -lt 10 ]; do
-            sleep 1
-            i=$((i + 1))
-          done
-          if kill -0 "$pid" 2>/dev/null; then
-            echo "rcssserver did not stop on SIGINT"
-            kill -KILL "$pid"
-            cat server.log
-            exit 1
-          fi
-          wait "$pid"
-          cat server.log
+      - name: Test
+        # The smoke tests (test/smoke_test.py, Python 3 of the runner): the
+        # server starts and stops, rcssclient connects, and players connect
+        # over UDP, TCP and WebSocket (D6, D15).
+        run: ctest --test-dir build --output-on-failure
 
   # autotools stays as the second build system, and makes the release
   # tarball (D3). make distcheck catches a file missing from the Makefile.am
@@ -100,9 +75,10 @@ jobs:
         run: make -j"$(nproc)"
       - name: distcheck
         run: make distcheck
-      - name: Build the tarball with CMake
+      - name: Build and test the tarball with CMake
         run: |
           tarball=$(ls rcssserver-*.tar.gz)
           tar xzf "$tarball" -C "$RUNNER_TEMP"
           cmake -S "$RUNNER_TEMP/${tarball%.tar.gz}" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/build" --parallel "$(nproc)"
+          ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure

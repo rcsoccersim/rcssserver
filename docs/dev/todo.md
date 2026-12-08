@@ -5,6 +5,7 @@ The work that a plan left for later. Each item names the plan and its decision.
 ## Tests
 
 - Unit tests run by CTest, and what to do with `src/playerparamtest.cpp` and `src/serverparamtest.cpp`, which are in neither build. Left by `docs/plan/2026-12-08-00_dev-environment.md` (D6, §8).
+- The network regression scripts used for the migration to boost::asio (`docs/plan/2026-10_asio-migration.md` §6). They are not in the repository: Hidehisa keeps them in `test-connection/` of a local working tree. Update them for the later changes (rcssclient on boost::asio, the removal of compressed messages, the paths in their README), put them in the repository, and run in CI the ones that pass or fail by themselves (`tcp_limits.py`, `ws_limits.py`, `exec_fds.py`). The others compare two builds (`udp_scenarios.py`, `tcp_scenarios.py`, `ws_scenarios.py`, `client_check.py` with `compare.py`), need a browser (`ws_browser.py`), or measure the timing (`timing.py`). Left by `docs/plan/2026-12-08-00_dev-environment.md` (D16, §8).
 
 ## CI
 
