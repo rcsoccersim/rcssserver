@@ -214,5 +214,4 @@ The tests run with the CMake build only.
 
 ## Notes
 
-- Do not build with autotools in the directory that you also build with CMake. The build of autotools in the source tree writes `config.h` there, and the CMake build may include it in place of its own. Build with autotools out of the source tree (e.g. `mkdir _build && cd _build && ../configure`), or run `make distclean` before you build with CMake.
 - The configuration files are created in `~/.rcssserver` at the first start of the server. The environment variable `RCSS_CONF_DIR` gives another directory for them.

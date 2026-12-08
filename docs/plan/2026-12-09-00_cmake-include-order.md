@@ -14,7 +14,7 @@
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | The include order, the check in CI, and the documents (§4.1; D1, D2, S1–S5) | — | https://github.com/rcsoccersim/rcssserver/issues/168 |
+| 1 | The include order, the check in CI, and the documents (§4.1; D1, D2, S1–S5) | 4.1.2 (2026-12-09) | https://github.com/rcsoccersim/rcssserver/issues/168 |
 
 ## 1. Purpose and policy
 
@@ -75,9 +75,18 @@ On develop 774dd1d:
 - `docs/build.md`, `docs/dev/development.md`, `docs/dev/todo.md`: remove the note, the advice and the item (S5).
 - NEWS (S4).
 
-#### 4.1.2 Implementation
+#### 4.1.2 Implementation (2026-12-09)
 
-Not implemented yet.
+- `rcss/CMakeLists.txt` (`RCSSBase`), `rcss/clang/CMakeLists.txt` (`RCSSCLangParser`), `rcss/conf/CMakeLists.txt` (`RCSSConfParser`) and `rcss/gzip/CMakeLists.txt` (`RCSSGZ`): `${PROJECT_BINARY_DIR}` before `${PROJECT_SOURCE_DIR}`, with a comment that points to this plan (D1, S1).
+- `.github/workflows/ci.yml`: the last step of the autotools job, "CMake in the source tree configured by autotools" (D2, S2, S3). It checks that `config.h` exists in the source tree, so that the step does not pass without checking anything, adds the `#error` line to it, and configures and builds with CMake in `build`.
+- `docs/build.md`: removed the note from Notes. `docs/dev/development.md`: the build with autotools from the repository is in the source tree (`./bootstrap`, `./configure`, `make`), and can share the tree with the CMake build in `build`. `docs/dev/todo.md` (and `docs/dev/todo_ja.md`): removed the item, and the section "Build", which had no other item (S5).
+- NEWS: a line in "Changes of the CMake build" (S4).
+- Checked before the commit (locally, Ubuntu 24.04), in copies in the scratchpad:
+  - With the fix (a copy of the working tree): after `./bootstrap` and `./configure`, the commands of the new step of CI pass: the whole CMake build passes with the marked `config.h` of autotools in the source tree. `ctest` passes with the five tests.
+  - Without the fix (a copy of HEAD, the commit of the plan): the same commands fail at the `#error` line of the `config.h` of autotools.
+  - `./bootstrap`, `./configure` and `make -j4 distcheck` pass. The tarball builds with CMake, and `ctest` passes on it with the five tests.
+  - CMake and the compiler give no new warning.
+  - `.github/workflows/ci.yml` is parsed as YAML, and the new step is the last step of the autotools job.
 
 ## 5. Phases
 
@@ -122,3 +131,11 @@ Next: Hidehisa reviews the plan. Then the plan ID, and the plan Issue, which is 
 - Assigned the plan ID SRV-02, and created the plan Issue (https://github.com/rcsoccersim/rcssserver/issues/168 ) in the Project. The plan has one Phase only, so the plan Issue is also the Issue of Phase 1, and there is no sub-Issue. No follow-up in another repository is needed (§1).
 
 Next: Phase 1 (§4.1), after Hidehisa confirms its start.
+
+### 2026-12-09: Phase 1
+
+- Implemented §4.1 (4.1.2): the include order of the four targets, the step of the CI, the documents, `docs/dev/todo.md` and NEWS.
+- The step of the CI first checks that `config.h` exists in the source tree (4.1.2).
+- Checked locally: the commands of the new step pass with the fix and fail without it, `ctest`, `make distcheck`, and the CMake build of its tarball (4.1.2).
+
+Next: push, and watch the CI. Then Hidehisa confirms Phase 1, and the pull request into develop.

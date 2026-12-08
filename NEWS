@@ -92,6 +92,9 @@
       by git archive, and the distcheck target builds, tests, installs
       and uninstalls it. The tarball of a release is still made by
       "make dist".
+    - The CMake build no longer includes the config.h that ./configure
+      writes in the source tree, so that both build systems can be used
+      in the same source tree.
 
   * README.md is rewritten for the CMake build, and docs/build.md
     describes the build with CMake and autotools in detail.

@@ -78,3 +78,13 @@ jobs:
           cmake -S "$RUNNER_TEMP/${tarball%.tar.gz}" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/build" --parallel "$(nproc)"
           ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure
+      - name: CMake in the source tree configured by autotools
+        # ./configure left its config.h in the source tree. Mark it, so that
+        # the CMake build fails if it includes that config.h in place of its
+        # own (docs/plan/2026-12-09-00_cmake-include-order.md, D2 and S2).
+        # The last step, as it changes the config.h of autotools (S3).
+        run: |
+          test -f config.h
+          printf '\n#error "the config.h of autotools in the source tree is included"\n' >> config.h
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel "$(nproc)"
