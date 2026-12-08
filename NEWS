@@ -65,6 +65,37 @@
   * librcssnet and its headers (rcss/net) are no longer built or
     installed.
 
+  * The library of Boost.System is no longer required, by both CMake
+    and configure. Only the headers of Boost are used: Boost.System has
+    been header-only since Boost 1.69, and Boost 1.89 removed its stub
+    library, so that the build failed with Boost 1.89 or later.
+
+  * Changes of the CMake build:
+    - CMake 3.22 or later is required.
+    - The default install prefix is ~/.local instead of /usr/local, so
+      that no root privilege is needed. Give -DCMAKE_INSTALL_PREFIX to
+      install elsewhere.
+    - The installed rcssserver finds the installed libraries (librcss*)
+      by its RPATH, without LD_LIBRARY_PATH.
+    - rcssclient is installed too. -DENABLE_RCSSCLIENT=OFF does not
+      build it, as --disable-rcssclient of configure does not.
+    - "cmake --build build --target uninstall" removes the installed
+      files.
+    - ctest runs smoke tests, which need Python 3: the server starts
+      and stops, rcssclient connects, and players connect over UDP, TCP
+      and WebSocket. It also checks that CMakeLists.txt and
+      configure.ac have the same version.
+    - cmake-helper.sh runs the frequently used CMake commands:
+      configure, build, test, run, install, uninstall, dist, distcheck
+      and clean. "./cmake-helper.sh help" shows the usage.
+    - The dist target creates a source tarball from the committed files
+      by git archive, and the distcheck target builds, tests, installs
+      and uninstalls it. The tarball of a release is still made by
+      "make dist".
+
+  * README.md is rewritten for the CMake build, and docs/build.md
+    describes the build with CMake and autotools in detail.
+
 [19.0.0]
   * New prameters:
     - server::dist_noise_rate (default value: 0.0125)

@@ -188,13 +188,13 @@ AX_CXX_COMPILE_STDCXX_17(noext)
 # check boost
 ##################################################
 
-# 1.70 for boost::asio::io_context (1.66) and Boost.Beast's tcp_stream (1.70)
+# 1.70 for boost::asio::io_context (1.66) and Boost.Beast's tcp_stream (1.70).
+# Only the headers are used. Boost.System has been header-only since 1.69, and
+# 1.89 removed its stub library, so it is not checked as a library
+# (docs/plan/2026-12-08-00_dev-environment.md, S5).
 AX_BOOST_BASE([1.70.0])
-AX_BOOST_SYSTEM
 CPPFLAGS="$CPPFLAGS $BOOST_CPPFLAGS"
 LDFLAGS="$LDFLAGS $BOOST_LDFLAGS"
-#OLDLIBS="$LIBS"
-#LIBS="$LIBS $BOOST_FILESYSTEM_LIB"
 
 # boost::asio uses pthread functions
 AC_SEARCH_LIBS([pthread_create], [pthread], [],

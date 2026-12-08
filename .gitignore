@@ -2,8 +2,16 @@
 # the build directory of CMake
 /build/
 # the source tarball and the working directory of "make dist" and "make distcheck"
+# (the dist target of CMake makes the tarball of the same name)
 /rcssserver-*.tar.gz
 /rcssserver-*/
+# the logs that rcssserver writes in the current directory by default, e.g.
+# when it is started by "./cmake-helper.sh run"
+/*.rcg
+/*.rcl
+/*.kwy
+/*.rcg.gz
+/*.rcl.gz
 # made by the autotools build in the source tree
 /aclocal.m4
 /autom4te.cache/

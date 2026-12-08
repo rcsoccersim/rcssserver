@@ -1,0 +1,10 @@
+# Files excluded from the source tarball made by "git archive"
+# (the "dist" target of the CMake build, cmake-helper.sh dist), as in
+# rcssmonitor. The tarball of "make dist" does not have them either.
+
+# development files
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/docs/plan export-ignore
+/docs/dev export-ignore

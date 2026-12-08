@@ -22,11 +22,6 @@ target_include_directories(RCSSBase
 #    parser.h
 #)
 
-target_link_libraries(RCSSBase
-  INTERFACE
-#    Boost::filesystem
-)
-
 #install(TARGETS RCSSBase
 #    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/rcssbase
 #)

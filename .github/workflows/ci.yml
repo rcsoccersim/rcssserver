@@ -1,0 +1,80 @@
+name: CI
+
+# docs/plan/2026-12-08-00_dev-environment.md (SRV-01). The branches are the
+# ones of rcssmonitor, and chore/** (S2).
+on:
+  push:
+    branches: [master, develop, 'feature/**', 'fix/**', 'hotfix/**', 'chore/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The CMake builds on Ubuntu 24.04 and 26.04 (D4). Ubuntu 22.04, the oldest
+  # supported environment, is not in CI (D4), and neither is macOS, which is
+  # not tested (D23). The runners are named by their versions, not *-latest,
+  # which moves to a new image now and then (S3).
+  cmake:
+    name: CMake, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the packages
+        # libfl-dev has FlexLexer.h, which the C++ lexers include. flex only
+        # recommends it.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake bison flex libfl-dev libboost-dev zlib1g-dev
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
+      - name: Test
+        # The smoke tests (test/smoke_test.py, Python 3 of the runner): the
+        # server starts and stops, rcssclient connects, and players connect
+        # over UDP, TCP and WebSocket (D6, D15). The test "version" checks
+        # that CMakeLists.txt and configure.ac have the same version (D9,
+        # S23).
+        run: ctest --test-dir build --output-on-failure
+      - name: distcheck of CMake
+        # The tarball of git archive is built, tested, installed, started
+        # without LD_LIBRARY_PATH, and uninstalled (D8, S12), on every runner
+        # (S21).
+        run: ./cmake-helper.sh distcheck
+
+  # autotools stays as the second build system, and makes the release
+  # tarball (D3). make distcheck catches a file missing from the Makefile.am
+  # files. The tarball must also be built with CMake, the main build system
+  # (S4). There is no build in the source tree before make distcheck, which
+  # builds the tarball out of the source tree by itself (D18).
+  autotools:
+    name: autotools, distcheck, and CMake from the tarball
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the packages
+        # libfl-dev for FlexLexer.h, as in the cmake job
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool bison flex libfl-dev libboost-dev zlib1g-dev cmake
+      - name: Bootstrap
+        run: ./bootstrap
+      - name: Configure
+        run: ./configure
+      - name: distcheck
+        # -j is passed to the inner builds of make distcheck too (D18)
+        run: make -j"$(nproc)" distcheck
+      - name: Build and test the tarball with CMake
+        run: |
+          tarball=$(ls rcssserver-*.tar.gz)
+          tar xzf "$tarball" -C "$RUNNER_TEMP"
+          cmake -S "$RUNNER_TEMP/${tarball%.tar.gz}" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/build" --parallel "$(nproc)"
+          ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure
