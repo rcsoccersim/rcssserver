@@ -1,3 +1,13 @@
+# The version of CMakeLists.txt is the same as the one of configure.ac, and
+# the first lines of NEWS have it, as check-news of "make dist" requires
+# (docs/plan/2026-12-08-00_dev-environment.md, D9 and S23). It needs no
+# Python.
+add_test(NAME version
+  COMMAND ${CMAKE_COMMAND}
+          -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+          -DVERSION=${PROJECT_VERSION}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/check_version.cmake)
+
 # Smoke tests of rcssserver and rcssclient, written in Python 3 with its
 # standard library only (docs/plan/2026-12-08-00_dev-environment.md, D6 and
 # D13 to D15). Each test uses its own ports (from its base port to the base

@@ -49,7 +49,9 @@ jobs:
       - name: Test
         # The smoke tests (test/smoke_test.py, Python 3 of the runner): the
         # server starts and stops, rcssclient connects, and players connect
-        # over UDP, TCP and WebSocket (D6, D15).
+        # over UDP, TCP and WebSocket (D6, D15). The test "version" checks
+        # that CMakeLists.txt and configure.ac have the same version (D9,
+        # S23).
         run: ctest --test-dir build --output-on-failure
       - name: distcheck of CMake
         # The tarball of git archive is built, tested, installed, started
