@@ -15,6 +15,9 @@ EXTRA_DIST = \
 	README.md \
 	CMakeLists.txt \
 	config.h.cmake \
+	cmake-helper.sh \
+	cmake/Dist.cmake \
+	cmake/DistCheck.cmake \
 	cmake/Uninstall.cmake \
 	test/CMakeLists.txt \
 	test/smoke_test.py

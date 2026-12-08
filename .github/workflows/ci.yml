@@ -51,6 +51,11 @@ jobs:
         # server starts and stops, rcssclient connects, and players connect
         # over UDP, TCP and WebSocket (D6, D15).
         run: ctest --test-dir build --output-on-failure
+      - name: distcheck of CMake
+        # The tarball of git archive is built, tested, installed, started
+        # without LD_LIBRARY_PATH, and uninstalled (D8, S12). On every runner,
+        # so that the install with the RPATH is checked on macOS too.
+        run: ./cmake-helper.sh distcheck
 
   # autotools stays as the second build system, and makes the release
   # tarball (D3). make distcheck catches a file missing from the Makefile.am

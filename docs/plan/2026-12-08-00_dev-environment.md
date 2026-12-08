@@ -16,8 +16,8 @@
 |---|---|---|---|
 | 1 | CI with GitHub Actions, removal of CircleCI (§4.1; D1, D3, D4, D5, D10–D12, S1–S6, S14) | 4.1.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/163 |
 | 2 | CMake on a par with autotools, smoke tests with CTest (§4.2; D2, D4, D6, D7, D13–D16, S7–S10, S15–S18) | 4.2.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/164 |
-| 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12) | — | https://github.com/rcsoccersim/rcssserver/issues/165 |
-| 4 | README, docs/dev/release.md, the check of the versions (§4.4; D2, D9, S13) | — | https://github.com/rcsoccersim/rcssserver/issues/166 |
+| 3 | cmake-helper.sh, dist and distcheck (§4.3; D2, D8, S11, S12, S19–S22) | 4.3.2 (2026-12-08) | https://github.com/rcsoccersim/rcssserver/issues/165 |
+| 4 | README, docs/dev/release.md, the guide of the build and the tests for developers, the check of the versions (§4.4; D2, D9, D17, S13) | — | https://github.com/rcsoccersim/rcssserver/issues/166 |
 
 ## 1. Purpose and policy
 
@@ -67,6 +67,7 @@
 | D14 | The smoke tests are written in Python 3 with its standard library only. If Python 3 is not found, CMake does not add them, and the build goes on | 2026-12-08 | At the start of Phase 2 |
 | D15 | The smoke tests check that the server starts, replies to a player over UDP and stops, that rcssclient connects, and that players connect over TCP and WebSocket | 2026-12-08 | At the start of Phase 2 |
 | D16 | Updating the scripts of `test-connection/`, putting them in the repository, and running some of them in CI are for later (`docs/dev/todo.md`) | 2026-12-08 | At the start of Phase 2 |
+| D17 | Write the steps of the build and the tests for developers in a file under `docs/dev/`, in Phase 4. Its name and content are decided at the start of Phase 4 | 2026-12-08 | At the end of Phase 2 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -90,12 +91,16 @@
 | S16 | A smoke test knows that the server is ready when the server replies to the init of a player over UDP, which the test sends again and again. The tests of rcssclient, TCP and WebSocket send it as another team, so that their player is the first of its team | The line "Hit CTRL-C to exit" is not flushed when the output goes to a file, so it may come only at the end |
 | S17 | Set the policy CMP0167 to NEW, so that `find_package(Boost)` uses `BoostConfig.cmake` of Boost | CMake 3.30 or later (on the runners of CI) warns that the FindBoost module is removed. Every Boost from 1.70 has `BoostConfig.cmake`, with the target `Boost::boost` |
 | S18 | Add `cmake/Uninstall.cmake` and the files of `test/` to `EXTRA_DIST` in Phase 2, which adds them, instead of Phase 3 (S12) | CI builds the tarball of `make dist` with CMake (S4), and `add_subdirectory(test)` needs `test/CMakeLists.txt` |
+| S19 | `./cmake-helper.sh run` runs `build/rcssserver` in the project root, as rcssmonitor's runs rcssmonitor there. The `.gitignore` ignores the logs that rcssserver writes in the current directory by default: `/*.rcg`, `/*.rcl`, `/*.kwy`, and the compressed game logs and text logs (`.gz`) | The paths in the arguments are relative to the project root, as for the other commands. The game log and the text log are on by default, and would show up in `git status` |
+| S20 | `.gitattributes` excludes the development files from the tarball of `git archive` (`export-ignore`): `.gitattributes`, `.gitignore`, `.github`, `docs/plan` and `docs/dev`, as in rcssmonitor | The tarball of `make dist` does not have them either |
+| S21 | CI runs `./cmake-helper.sh distcheck` in every job of `cmake` (Ubuntu 24.04, 26.04 and macOS), after the tests, instead of only on Ubuntu 26.04 (4.3.1) | Nothing else checks the install, the RPATH (`@loader_path`) and `uninstall` on macOS. The build directory of the job is used, so `cmake-helper.sh` does not configure again |
+| S22 | `distcheck` checks that the installed rcssserver starts without `LD_LIBRARY_PATH` by `rcssserver --help`, with `RCSS_CONF_DIR` in its work directory. The output must begin with `rcssserver-VERSION` and have the usage. `--help` exits with 1 | rcssserver has no `--version`, which rcssmonitor's `distcheck` uses here. The libraries are loaded before `main` runs, so the output shows that they are found |
 
 ### 3.3 To be decided at the start of a Phase
 
 - Phase 1: the name of the macOS runner and the packages of Homebrew. Whether a warning is an error in CI (`-Werror`). Decided at the start of Phase 1: D10, D11, S14.
 - Phase 2: how the smoke tests start and stop rcssserver (ports, a temporary configuration directory, logs), and whether they use rcssclient or another client. Decided at the start of Phase 2: D13–D15, S15, S16.
-- Phase 4: the structure of README, and whether the details go to a separate file (rcssmonitor has `docs/build.md`).
+- Phase 4: the structure of README, and whether the details go to a separate file (rcssmonitor has `docs/build.md`). The name and the content of the guide for developers under `docs/dev/` (D17).
 
 ## 4. Design
 
@@ -186,9 +191,37 @@
 - Add the new files to `EXTRA_DIST` (S12).
 - A CI job runs `./cmake-helper.sh distcheck` on Ubuntu 26.04.
 
-#### 4.3.2 Implementation
+#### 4.3.2 Implementation (2026-12-08)
 
-Not implemented yet.
+- `cmake-helper.sh` (S11): taken from rcssmonitor's, without the selection of Qt. The build directory is `build`.
+  - `test` runs `ctest --test-dir build --output-on-failure` (CMake 3.20 or later), as CI does.
+  - `run` runs `build/rcssserver` in the project root (S19).
+  - The commands other than `run` and `install` take no argument, and stop with an error if one is given. `clean` has no `all`, which removes the build directories of the versions of Qt in rcssmonitor's.
+  - The help says that the tarball of a release is made by `make dist`.
+- `cmake/Dist.cmake` and `cmake/DistCheck.cmake` (S12): taken from rcssmonitor's, with the minimum version 3.22.
+  - `DistCheck.cmake` checks that the executables (`rcssserver`, `rcssclient`, `rcsoccersim`) and a header of each library are installed.
+  - It starts the installed rcssserver by `--help` (S22), and checks that `uninstall` leaves no file and no `include/rcss`.
+  - It has no check of the desktop entry or of Qt, which rcssmonitor's has.
+- `CMakeLists.txt`: the targets `dist` and `distcheck`. The package name is `rcssserver`, and the version is the one of `project()`. The cache variable `RCSSSERVER_DIST_DIR` is the directory of the tarball (default: the top source directory).
+- `.gitattributes` (S20).
+- `.gitignore`: the logs of rcssserver in the project root (S19). The comment on the tarball says that the `dist` target makes one of the same name.
+- `Makefile.am`: `cmake-helper.sh`, `cmake/Dist.cmake` and `cmake/DistCheck.cmake` in `EXTRA_DIST` (S12).
+- `.github/workflows/ci.yml`: the step "distcheck of CMake" runs `./cmake-helper.sh distcheck` after the tests in every job of `cmake` (S21).
+- NEWS: `cmake-helper.sh`, `dist` and `distcheck` (S13).
+- Checked before the commit (locally, Ubuntu 24.04). The checks ran in a git repository made from a copy of the working tree:
+  - `help` works. An unknown command fails with a message, and so do an argument to `build`, `uninstall` before `install`, an unknown option of `install`, and `--prefix` without a directory.
+  - `configure`, `build` and `test` work, and the four smoke tests pass.
+  - `run -- --help` prints the version. `run` starts the server, which writes the game log and the text log in the project root. Git ignores them.
+  - `install --prefix DIR` and `install --prefix=DIR` work. The installed rcssserver has the RUNPATH `$ORIGIN/../lib`, and starts without `LD_LIBRARY_PATH`. `uninstall` leaves no file.
+  - `dist` makes a tarball of 277 files. `cmake-helper.sh` in it is executable, and it has none of the files of S20. With an uncommitted change, `dist` warns.
+  - `distcheck` passes: the build, the four tests, the install, the start of the installed rcssserver and `uninstall`. It removes `build/distcheck` at the end.
+  - `CMAKE_ARGS` configures again: with `-DENABLE_RCSSCLIENT=OFF`, there are three tests. `JOBS` sets the number of build jobs. Run from another directory, the script uses the `build` directory of the project.
+  - `clean` removes `build`, says so when there is no `build`, and refuses to remove a `build` without `CMakeCache.txt`.
+  - In a copy of the working tree, `./bootstrap`, `./configure`, `make` and `make distcheck` pass. The tarball of `make dist` has `cmake-helper.sh` (executable), `cmake/Dist.cmake` and `cmake/DistCheck.cmake`.
+  - In the extracted tarball of `make dist`, `./cmake-helper.sh test` passes with the four tests. `./cmake-helper.sh dist` fails, because the directory is not a git working tree.
+  - CMake and the compiler give no new warning (one warning in `rcss/clang/clangutil.cpp:88`, as before).
+  - `.github/workflows/ci.yml` is parsed as YAML.
+  - macOS is checked in CI only.
 
 ### 4.4 Phase 4: README, docs/dev/release.md, the check of the versions
 
@@ -197,6 +230,7 @@ Not implemented yet.
 - README: CMake and `cmake-helper.sh` first, autotools next. Replace the badge of CircleCI with the one of GitHub Actions. The packages to install on Ubuntu include `libfl-dev` (4.1.2).
 - `docs/dev/release.md` (in English): the files that have the version (`CMakeLists.txt`, `configure.ac`, NEWS), the years of the copyright, `make dist` (with `check-news`), the tag, and the release on GitHub.
 - A CI step that checks that `CMakeLists.txt` and `configure.ac` have the same version (D9).
+- The steps of the build and the tests for developers, in a file under `docs/dev/` (D17).
 
 #### 4.4.2 Implementation
 
@@ -209,7 +243,7 @@ Not implemented yet.
 | 1 | §4.1: `.github/workflows/ci.yml`, removal of `.circleci/config.yml`, removal of the request for Boost.System | All the jobs pass on `feature/dev-environment`. The local CMake and autotools builds pass |
 | 2 | §4.2: CMake on a par with autotools, smoke tests, NEWS | CMake installs the same files as autotools (compared with `DESTDIR`). The installed rcssserver starts without `LD_LIBRARY_PATH`. `ctest` passes locally and in CI |
 | 3 | §4.3: `cmake-helper.sh`, `dist`, `distcheck`, `EXTRA_DIST` | All the commands of `cmake-helper.sh` work locally. `distcheck` passes locally and in CI. The tarball of `make dist` has the new files |
-| 4 | §4.4: README, `docs/dev/release.md`, the check of the versions | The check of the versions passes in CI, and fails when the versions differ (checked locally). Hidehisa has read README and `docs/dev/release.md` |
+| 4 | §4.4: README, `docs/dev/release.md`, the guide for developers (D17), the check of the versions | The check of the versions passes in CI, and fails when the versions differ (checked locally). Hidehisa has read README, `docs/dev/release.md` and the guide for developers |
 
 ## 6. Tests
 
@@ -224,16 +258,19 @@ Not implemented yet.
 |---|---|---|
 | `.github/workflows/ci.yml` | 1–4 | New |
 | `.circleci/config.yml` | 1 | Removed |
-| `CMakeLists.txt` | 1, 2 | Boost.System, `cmake_minimum_required`, the install prefix, the RPATH, `uninstall`, `dist`, `distcheck`, `enable_testing()` |
+| `CMakeLists.txt` | 1–3 | Boost.System, `cmake_minimum_required`, the install prefix, the RPATH, `uninstall`, `dist`, `distcheck`, `enable_testing()` |
 | `configure.ac`, `src/Makefile.am`, `m4/ax_boost_system.m4`, `rcss/CMakeLists.txt`, `rcss/conf/CMakeLists.txt`, `rcss/conf/Makefile.am` | 1 | Boost.System, Boost.Filesystem |
 | `Makefile.am` (and others) | 1–3 | `EXTRA_DIST` |
 | `src/CMakeLists.txt` | 2 | rcssclient |
 | `cmake/Uninstall.cmake`, `cmake/Dist.cmake`, `cmake/DistCheck.cmake` | 2, 3 | New |
 | `test/CMakeLists.txt`, `test/smoke_test.py` | 2 | New: the smoke tests (D13) |
 | `cmake-helper.sh` | 3 | New |
-| `NEWS` | 1, 2 | The changes for the users |
+| `.gitattributes` | 3 | New: the files excluded from the tarball of `git archive` (S20) |
+| `.gitignore` | 3 | The logs of rcssserver in the project root (S19) |
+| `NEWS` | 1–3 | The changes for the users |
 | `README.md` | 4 | Rewritten |
 | `docs/dev/release.md` | 4 | New |
+| A file under `docs/dev/` | 4 | New: the guide of the build and the tests for developers (D17) |
 | `docs/dev/todo.md` | (with this plan) | New: the work left for later (§8) |
 
 ## 8. Out of scope
@@ -288,3 +325,12 @@ Next: push, and watch the CI. Then Hidehisa confirms Phase 1.
 - Checked locally: the build, `ctest`, the install and the start without `LD_LIBRARY_PATH`, `uninstall`, `ENABLE_RCSSCLIENT=OFF`, the installed files compared with autotools, `make distcheck`, and the CMake build and `ctest` of the tarball (4.2.2).
 
 Next: push, and watch the CI. Then Hidehisa confirms Phase 2.
+
+### 2026-12-08: Phase 3
+
+- Decided D17 with Hidehisa at the end of Phase 2: the guide of the build and the tests for developers under `docs/dev/`, in Phase 4. Added it to §3.3, §4.4.1, §5 and §7.
+- Implemented §4.3 (4.3.2): `cmake-helper.sh`, the targets `dist` and `distcheck`, `EXTRA_DIST` and the step of CI, with NEWS.
+- Decided S19 (`run` in the project root, and the logs ignored), S20 (`.gitattributes`), S21 (`distcheck` in every job of `cmake`) and S22 (the start of the installed rcssserver by `--help`).
+- Checked locally: every command of `cmake-helper.sh`, `distcheck`, `make distcheck`, and `cmake-helper.sh` in the tarball of `make dist` (4.3.2).
+
+Next: push, and watch the CI. Then Hidehisa confirms Phase 3.

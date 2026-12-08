@@ -84,6 +84,13 @@
     - ctest runs smoke tests, which need Python 3: the server starts
       and stops, rcssclient connects, and players connect over UDP, TCP
       and WebSocket.
+    - cmake-helper.sh runs the frequently used CMake commands:
+      configure, build, test, run, install, uninstall, dist, distcheck
+      and clean. "./cmake-helper.sh help" shows the usage.
+    - The dist target creates a source tarball from the committed files
+      by git archive, and the distcheck target builds, tests, installs
+      and uninstalls it. The tarball of a release is still made by
+      "make dist".
 
 [19.0.0]
   * New prameters:

@@ -86,6 +86,48 @@ add_custom_target(uninstall
   VERBATIM
   )
 
+# source tarball: cmake --build build --target dist
+# (rcssserver-VERSION.tar.gz, created from the committed files of HEAD by git
+# archive, as in rcssmonitor. The source tarball of a release is made by
+# "make dist" of autotools: docs/plan/2026-12-08-00_dev-environment.md, D3,
+# D8 and S12)
+set(RCSSSERVER_DIST_DIR "${PROJECT_SOURCE_DIR}" CACHE PATH
+  "Directory where the dist target creates the source tarball (default: the top source directory)")
+find_package(Git QUIET)
+add_custom_target(dist
+  COMMAND ${CMAKE_COMMAND}
+          -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+          -DOUTPUT_DIR=${RCSSSERVER_DIST_DIR}
+          -DPACKAGE_NAME=rcssserver
+          -DPACKAGE_VERSION=${PROJECT_VERSION}
+          -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+          -P ${PROJECT_SOURCE_DIR}/cmake/Dist.cmake
+  COMMENT "Creating the source tarball"
+  VERBATIM
+  )
+
+# check the source tarball: cmake --build build --target distcheck
+# (extract, configure, build, test, install, and uninstall it in <build>/distcheck)
+# The list is passed with '|' because ';' in a custom command is a separator.
+string(REPLACE ";" "|" _rcssserver_prefix_path "${CMAKE_PREFIX_PATH}")
+add_custom_target(distcheck
+  COMMAND ${CMAKE_COMMAND}
+          -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+          -DOUTPUT_DIR=${RCSSSERVER_DIST_DIR}
+          -DPACKAGE_NAME=rcssserver
+          -DPACKAGE_VERSION=${PROJECT_VERSION}
+          -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+          -DWORK_DIR=${PROJECT_BINARY_DIR}/distcheck
+          -DCTEST_COMMAND=${CMAKE_CTEST_COMMAND}
+          -DGENERATOR=${CMAKE_GENERATOR}
+          -DCXX_COMPILER=${CMAKE_CXX_COMPILER}
+          -DPREFIX_PATH=${_rcssserver_prefix_path}
+          -P ${PROJECT_SOURCE_DIR}/cmake/DistCheck.cmake
+  COMMENT "Checking the source tarball"
+  VERBATIM
+  USES_TERMINAL
+  )
+
 # smoke tests: ctest --test-dir build
 # (docs/plan/2026-12-08-00_dev-environment.md, D6)
 enable_testing()
