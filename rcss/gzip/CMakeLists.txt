@@ -9,10 +9,13 @@ target_compile_definitions(RCSSGZ
     HAVE_CONFIG_H
 )
 
+# The build directory first, so that its config.h is found before the one
+# that ./configure of autotools may have written in the source directory
+# (docs/plan/2026-12-09-00_cmake-include-order.md, D1).
 target_include_directories(RCSSGZ
   PUBLIC
-    ${PROJECT_SOURCE_DIR}
     ${PROJECT_BINARY_DIR}
+    ${PROJECT_SOURCE_DIR}
 )
 
 target_compile_options(RCSSGZ

@@ -49,7 +49,7 @@
 
 ## 3. Decisions
 
-### 3.1 Decisions of the user
+### 3.1 Decisions of the maintainer
 
 | # | Content | Date | When |
 |---|---|---|---|

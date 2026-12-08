@@ -26,12 +26,11 @@ cd rcssserver
 
 - For a debug build, `CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Debug" ./cmake-helper.sh build`. The build type stays in the cache of `build` until it is given again.
 - Do not add compiler warnings. The CI does not make them errors yet: [todo.md](todo.md) has the warnings that remain.
-- To build with autotools from the repository, run `./bootstrap` first. Build out of the source tree, so that the build of autotools does not put `config.h` where the CMake build finds it ([docs/build.md](../build.md#notes)):
+- To build with autotools from the repository, run `./bootstrap` first. The build of autotools in the source tree and the CMake build in `build` can share the same tree:
 
   ```bash
   ./bootstrap
-  mkdir _build && cd _build
-  ../configure
+  ./configure
   make -j"$(nproc)"
   ```
 
