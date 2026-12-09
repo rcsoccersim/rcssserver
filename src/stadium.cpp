@@ -1140,6 +1140,13 @@ Stadium::getPlayer( const Side side,
 //         }
 //     }
 
+    // The number can come from a client, e.g. a monitor command, so its range
+    // is checked here (docs/plan/2026-12-09-01_reported-issues.md D2, S1).
+    if ( unum < 1 || MAX_PLAYER < unum )
+    {
+        return nullptr;
+    }
+
     if ( side == LEFT )
     {
         return M_players[unum - 1];
@@ -1149,7 +1156,7 @@ Stadium::getPlayer( const Side side,
         return M_players[MAX_PLAYER + unum - 1];
     }
 
-    return static_cast< Player * >( 0 );
+    return nullptr;
 }
 
 

@@ -62,6 +62,19 @@ play_mode_id( const char * mode )
     return PM_Null;
 }
 
+/*!
+  \brief whether a monitor command names a player: the side is LEFT or RIGHT,
+  and the uniform number is from 1 to MAX_PLAYER
+  (docs/plan/2026-12-09-01_reported-issues.md D2, S2)
+ */
+bool
+is_player_id( const int side,
+              const int unum )
+{
+    return ( side == LEFT || side == RIGHT )
+        && 1 <= unum && unum <= MAX_PLAYER;
+}
+
 }
 
 
@@ -389,7 +402,7 @@ Monitor::parseCommand( const char * message )
         {
             return coach_recover();
         }
-        else if ( ! std::strcmp( message, "change_player_type" ) )
+        else if ( ! std::strncmp( message, "(change_player_type", 19 ) )
         {
             return coach_change_player_type( message );
         }
@@ -419,7 +432,8 @@ Monitor::dispfoul( const char * command )
     int x, y, side;
     if ( std::sscanf( command,
                       " ( dispfoul %d %d %d ) ",
-                      &x, &y, &side ) != 3 )
+                      &x, &y, &side ) != 3
+         || ( side != LEFT && side != NEUTRAL && side != RIGHT ) )
     {
         sendMsg( MSG_BOARD, "(error illegal_command_form)" );
         return false;
@@ -449,7 +463,8 @@ Monitor::dispplayer( const char * command )
     int x, y, a;
     if ( std::sscanf( command,
                       " ( dispplayer %d %d %d %d %d ) ",
-                      &side, &unum, &x, &y, &a ) != 5 )
+                      &side, &unum, &x, &y, &a ) != 5
+         || ! is_player_id( side, unum ) )
     {
         sendMsg( MSG_BOARD, "(error illegal_command_form)" );
         return false;
@@ -474,7 +489,8 @@ Monitor::dispdiscard( const char * command )
     int side = 0, unum = 0;
     if ( std::sscanf( command,
                       " ( dispdiscard %d %d ) ",
-                      &side, &unum ) != 2 )
+                      &side, &unum ) != 2
+         || ! is_player_id( side, unum ) )
     {
         sendMsg( MSG_BOARD, "(error illegal_command_form)" );
         return false;
@@ -493,7 +509,8 @@ Monitor::dispcard( const char * command )
     char card[8];
     if ( std::sscanf( command,
                       " ( dispcard %d %d %7[^)] ) ",
-                      &side, &unum, card ) != 3 )
+                      &side, &unum, card ) != 3
+         || ! is_player_id( side, unum ) )
     {
         sendMsg( MSG_BOARD, "(error illegal_command_form)" );
         return false;

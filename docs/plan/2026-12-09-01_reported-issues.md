@@ -14,7 +14,7 @@
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | — | https://github.com/rcsoccersim/rcssserver/issues/171 |
+| 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | 4.1.2 (2026-12-09) | https://github.com/rcsoccersim/rcssserver/issues/171 |
 | 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | — | https://github.com/rcsoccersim/rcssserver/issues/172 |
 | 3 | The address to listen on (§4.3; D1, D4, S10–S16) | — | https://github.com/rcsoccersim/rcssserver/issues/173 |
 
@@ -133,6 +133,21 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - `docs/build.md`: the test in the list of the tests.
 - NEWS (S4).
 
+#### 4.1.2 Implementation (2026-12-09)
+
+- `src/stadium.cpp`: `Stadium::getPlayer()` returns `nullptr` for a uniform number out of range (S1). Its last `return` is also `nullptr` instead of `static_cast< Player * >( 0 )`, as Hidehisa chose.
+- `src/monitor.cpp`: `is_player_id()` in the unnamed namespace checks a side and a number. `dispplayer()`, `dispdiscard()` and `dispcard()` check it, and `dispfoul()` checks the side, in the condition of `std::sscanf`, so that a value out of range gets the same reply as a malformed command (S2). `parseCommand()` compares `(change_player_type` by `std::strncmp` (S3).
+- `test/smoke_test.py`:
+  - `udp_player()`: the init of a player over UDP, which returns the socket open. `udp_init()` uses it, and closes the socket. The server disconnects a player soon after its socket is closed (a message to it is refused), and `Stadium::yellowCard()` gives a card to a connected player only, so the players of the new test keep their sockets open.
+  - `JSONMonitor`: a monitor over UDP with the JSON protocol (S17). It sends `(dispinit version -1)` once, sends the commands to the address that the server replies from, and parses the messages by the json module of Python. A reply of an error or a warning that the test does not wait for fails the test.
+  - `test_monitor_commands`: as in 4.1.1.
+- `test/CMakeLists.txt`: `add_smoke_test(monitor_commands 16040)`. `docs/build.md`: the test in the list of the tests (S16).
+- NEWS: the two fixes and the new replies (S4), and the smoke tests in the changes of the CMake build.
+- Checked before the commit, on Ubuntu 24.04 (GCC 13.3, CMake 3.28), with a CMake build (Debug) out of the source tree:
+  - The build gives no new warning.
+  - `ctest` passes the 6 tests (`version` and the 5 smoke tests).
+  - The server built from HEAD without the changes (the code of f5b40da) crashes at `(dispcard 1 0 red)` (SIGSEGV), and the new test fails.
+
 ### 4.2 Phase 2: The strings of JSON
 
 #### 4.2.1 Design
@@ -223,3 +238,11 @@ Next: Hidehisa reviews the plan. Then the plan ID, the plan Issue, the sub-Issue
 - Made the follow-up Issue in rcssmonitor-web, https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 (§4.4).
 
 Next: Phase 1 (§4.1), after Hidehisa confirms its start.
+
+### 2026-12-09: Phase 1 is implemented
+
+- Implemented Phase 1 (4.1.2).
+- Decided: `nullptr` in `Stadium::getPlayer()` (Hidehisa); `udp_player()`, because a player whose socket is closed is disconnected.
+- Checked: the build, `ctest` with the 6 tests, and the failure of the new test without the changes (4.1.2).
+
+Next: Phase 2 (§4.2), after Hidehisa confirms Phase 1 and the start of Phase 2.
