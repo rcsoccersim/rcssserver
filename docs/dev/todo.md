@@ -11,3 +11,8 @@ The work that a plan left for later. Each item names the plan and its decision.
 
 - CI on Ubuntu 22.04 (CMake 3.22, Boost 1.74), the oldest supported environment. CI runs on Ubuntu 24.04 and 26.04 only. Left by `docs/plan/2026-12-08-00_dev-environment.md` (D4, §8).
 - Remove the compiler warnings, and make them errors in CI (`-Werror`). GCC 13 of Ubuntu 24.04 gives one warning (`-Wshift-negative-value` in `rcss/clang/clangutil.cpp:88`). Left by `docs/plan/2026-12-08-00_dev-environment.md` (D11, §8).
+
+## Network and protocol
+
+- rcssclient over IPv6. It opens an IPv4 UDP socket and resolves the host for IPv4 only (`src/client.cpp`), so it cannot connect to a server that listens on an IPv6 address (`server::listen_address`). Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
+- The scanset of the team names, `%15[+-_a-zA-Z0-9]` (the init of the players and of the online coaches, `src/stadium.cpp`), has the range from `+` to `_`, so a team name can have `\` and `,./:;<=>?@[]^`. Find out whether the range is meant, or the three characters `+`, `-` and `_`. Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
