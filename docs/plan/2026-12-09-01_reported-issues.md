@@ -6,17 +6,17 @@
 | Last updated | 2026-12-09 |
 | Target | rcssserver develop (f5b40da) |
 | Branch | `fix/reported-issues` (from develop; Hidehisa creates it on GitHub) |
-| Plan ID | — (assigned when the plan is confirmed) |
-| Plan Issue | — (created when the plan is confirmed) |
-| Related | The four reports that this plan fixes (R1 to R4, §1): https://github.com/rcsoccersim/rcssserver/issues/157 , https://github.com/rcsoccersim/rcssserver/issues/158 , https://github.com/rcsoccersim/rcssserver/issues/159 , https://github.com/rcsoccersim/rcssserver/issues/160 . The web version of the monitor, in whose development they were found: https://github.com/hidehisaakiyama/rcssmonitor-web |
+| Plan ID | SRV-03 |
+| Plan Issue | https://github.com/rcsoccersim/rcssserver/issues/170 |
+| Related | The four reports that this plan fixes (R1 to R4, §1): https://github.com/rcsoccersim/rcssserver/issues/157 , https://github.com/rcsoccersim/rcssserver/issues/158 , https://github.com/rcsoccersim/rcssserver/issues/159 , https://github.com/rcsoccersim/rcssserver/issues/160 . The web version of the monitor, in whose development they were found: https://github.com/hidehisaakiyama/rcssmonitor-web . Its follow-up Issue (§4.4): https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 |
 
 ## Phases and Issues
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | — | — |
-| 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | — | — |
-| 3 | The address to listen on (§4.3; D1, D4, S10–S16) | — | — |
+| 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | — | https://github.com/rcsoccersim/rcssserver/issues/171 |
+| 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | — | https://github.com/rcsoccersim/rcssserver/issues/172 |
+| 3 | The address to listen on (§4.3; D1, D4, S10–S16) | — | https://github.com/rcsoccersim/rcssserver/issues/173 |
 
 ## 1. Purpose and policy
 
@@ -165,7 +165,7 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 ### 4.4 The other repositories
 
 - rcssmonitor: needs no follow-up. It checks the side and the number before it sends the monitor commands, and does not send `change_player_type` (§2.1). The escaped strings are read by any parser of JSON.
-- rcssmonitor-web (not one of the related repositories that the CLAUDE.md of this repository names): it parses again a JSON message with its control characters escaped, as a workaround for R3, and its documents describe the protocol. They may follow the fixes; whether to make an Issue there is decided when the plan is confirmed.
+- rcssmonitor-web (not one of the related repositories that the CLAUDE.md of this repository names): it parses again a JSON message with its control characters escaped, as a workaround for R3, and its documents describe the protocol. They follow the fixes in the Issue https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 , made when the plan was confirmed: update the notes of `docs/protocol.md` on the four problems, and decide whether to keep the retry of `parseJson()` for the servers before the fix. The follow-up does not need to be done with this plan, so it is blocked by the Issues of the three Phases and is not a sub-Issue of the plan Issue.
 
 ## 5. Phases
 
@@ -215,3 +215,11 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - Recorded two items of §8 in `docs/dev/todo.md`: rcssclient over IPv6, and the scanset of the team names.
 
 Next: Hidehisa reviews the plan. Then the plan ID, the plan Issue, the sub-Issues of the three Phases, and how the reports R1 to R4 are tied to them.
+
+### 2026-12-09: The plan is confirmed
+
+- Hidehisa confirmed the plan. Assigned the plan ID SRV-03, and made the plan Issue https://github.com/rcsoccersim/rcssserver/issues/170 and the Issues of the Phases https://github.com/rcsoccersim/rcssserver/issues/171 , https://github.com/rcsoccersim/rcssserver/issues/172 and https://github.com/rcsoccersim/rcssserver/issues/173 .
+- The reports are sub-Issues of the Phases that fix them: R1 and R2 of Phase 1, R3 of Phase 2, and R4 of Phase 3. Their titles stay as they are. The PR goes into develop, not the default branch, so the reports do not close by themselves; they are closed by hand after the merge into develop.
+- Made the follow-up Issue in rcssmonitor-web, https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 (§4.4).
+
+Next: Phase 1 (§4.1), after Hidehisa confirms its start.
