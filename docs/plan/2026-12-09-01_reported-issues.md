@@ -3,7 +3,7 @@
 | Item | Content |
 |---|---|
 | Created | 2026-12-09 |
-| Last updated | 2026-12-10 |
+| Last updated | 2026-12-11 |
 | Target | rcssserver develop (f5b40da) |
 | Branch | `fix/reported-issues` (from develop; Hidehisa creates it on GitHub) |
 | Plan ID | SRV-03 |
@@ -16,7 +16,7 @@
 |---|---|---|---|
 | 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | 4.1.2 (2026-12-09) | https://github.com/rcsoccersim/rcssserver/issues/171 |
 | 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | 4.2.2 (2026-12-10) | https://github.com/rcsoccersim/rcssserver/issues/172 |
-| 3 | The address to listen on (§4.3; D1, D4, S10–S16) | — | https://github.com/rcsoccersim/rcssserver/issues/173 |
+| 3 | The address to listen on (§4.3; D1, D4, S10–S16). Dropped (D5) | — | https://github.com/rcsoccersim/rcssserver/issues/173 |
 
 ## 1. Purpose and policy
 
@@ -29,6 +29,7 @@
   | R3 | https://github.com/rcsoccersim/rcssserver/issues/159 | The strings of the JSON monitor protocol and of the JSON game log can have control characters, which makes them invalid JSON |
   | R4 | https://github.com/rcsoccersim/rcssserver/issues/160 | The address that the server listens on cannot be chosen (a request) |
 
+- Phase 3, for R4, was dropped at its start (D5). The plan fixes R1 to R3.
 - Fix the causes in the server, so that the server is safe whatever a client sends: check the values that a client sends, and write valid JSON whatever the strings have.
 - Each fix has a test that `ctest` runs, so that CI checks it.
 - The fixes go into 20.0.0, which is not released yet, and NEWS has them.
@@ -86,10 +87,11 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 
 | # | Content | Date | When |
 |---|---|---|---|
-| D1 | One plan for R1 to R4, in three Phases: Phase 1, the monitor commands (R1, R2); Phase 2, the strings of JSON (R3); Phase 3, the address to listen on (R4) | 2026-12-09 | Before the plan |
+| D1 | One plan for R1 to R4, in three Phases: Phase 1, the monitor commands (R1, R2); Phase 2, the strings of JSON (R3); Phase 3, the address to listen on (R4). Phase 3 is dropped by D5 (2026-12-10) | 2026-12-09 | Before the plan |
 | D2 | R1: `Stadium::getPlayer()` returns `nullptr` for a uniform number out of range, so that all its callers are safe. Besides, the monitor commands check their side and uniform number, and reply `(error illegal_command_form)` to a value out of range: `dispplayer`, `dispdiscard` and `dispcard` (the side 1 or -1, the number from 1 to 11), and `dispfoul` (the side 1, 0 or -1) | 2026-12-09 | Before the plan |
 | D3 | R3: a function that writes a JSON string, escaping `"`, `\` and the control characters, for all the strings of the JSON writers instead of `std::quoted`. Besides, `XPMHolder` rejects a team graphic with a character other than the printable ASCII characters and tab (the coach gets `(error invalid_xpm_data)`). This also keeps the line feeds out of the S-expression game log, and the bytes that are not UTF-8 out of JSON | 2026-12-09 | Before the plan |
-| D4 | R4: a parameter `server::listen_address`: one IPv4 or IPv6 address (not a host name), on which UDP, TCP and WebSocket all listen. With an IPv6 address, UDP is IPv6 too. Empty by default, which keeps the current behavior | 2026-12-09 | Before the plan |
+| D4 | R4: a parameter `server::listen_address`: one IPv4 or IPv6 address (not a host name), on which UDP, TCP and WebSocket all listen. With an IPv6 address, UDP is IPv6 too. Empty by default, which keeps the current behavior. Withdrawn by D5 (2026-12-10) | 2026-12-09 | Before the plan |
+| D5 | Phase 3 (R4) is dropped. `server::listen_address` would keep the hosts on the same network (e.g. a shared Wi-Fi, or the other teams at a competition) away from a server used locally, which is a small benefit against the changes to all the transports, and the parser of the configuration takes an address only between quotes (4.3.2). The request is recorded in `docs/dev/todo.md`, and R4 is closed as not planned | 2026-12-10 | At the start of Phase 3 |
 
 ### 3.2 Design decisions (Claude)
 
@@ -194,10 +196,15 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - `docs/build.md`: the test in the list of the tests.
 - NEWS and README.md (S15).
 
+#### 4.3.2 Dropped (2026-12-10)
+
+- Dropped at the start of Phase 3 by D5. Nothing of 4.3.1 is implemented: S10 to S15, and the test `listen_address` of S16.
+- Found before the decision: the parser of the configuration reads an unquoted value first as a number, and takes no `:` in it. On the command line, `server::ws_allowed_origins=127.0.0.1` fails (`'server' has no numeric parameter called 'ws_allowed_origins'`), and so do `=0.0.0.0` and `=::1`, while `="127.0.0.1"` and `="::1"`, with the quotes in the argument, are read. So the example of S15, `server::listen_address=127.0.0.1`, would not work. Recorded in `docs/dev/todo.md`.
+
 ### 4.4 The other repositories
 
 - rcssmonitor: needs no follow-up. It checks the side and the number before it sends the monitor commands, and does not send `change_player_type` (§2.1). The escaped strings are read by any parser of JSON.
-- rcssmonitor-web (not one of the related repositories that the CLAUDE.md of this repository names): it parses again a JSON message with its control characters escaped, as a workaround for R3, and its documents describe the protocol. They follow the fixes in the Issue https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 , made when the plan was confirmed: update the notes of `docs/protocol.md` on the four problems, and decide whether to keep the retry of `parseJson()` for the servers before the fix. The follow-up does not need to be done with this plan, so it is blocked by the Issues of the three Phases and is not a sub-Issue of the plan Issue.
+- rcssmonitor-web (not one of the related repositories that the CLAUDE.md of this repository names): it parses again a JSON message with its control characters escaped, as a workaround for R3, and its documents describe the protocol. They follow the fixes in the Issue https://github.com/hidehisaakiyama/rcssmonitor-web/issues/72 , made when the plan was confirmed: update the notes of `docs/protocol.md` on the four problems, and decide whether to keep the retry of `parseJson()` for the servers before the fix. The follow-up does not need to be done with this plan, so it is blocked by the Issues of the three Phases and is not a sub-Issue of the plan Issue. As R4 is dropped (D5), its note on the address to listen on stays.
 
 ## 5. Phases
 
@@ -205,7 +212,7 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 |---|---|---|
 | 1 | §4.1: `getPlayer()`, the checks and the replies of the monitor commands, `change_player_type`, the test `monitor_commands`, `docs/build.md`, NEWS | Locally, `ctest` passes with the new test, and the new test fails without the fix. All the jobs of the CI pass |
 | 2 | §4.2: `json_quoted()` and its use in the JSON writers, the check of `XPMHolder`, the test `json_strings`, `docs/build.md`, NEWS | Locally, `ctest` passes with the new test, and the new test fails without the fix. All the jobs of the CI pass |
-| 3 | §4.3: `server::listen_address`, the acceptors and the sockets of the UDP clients, the test `listen_address`, `docs/build.md`, NEWS, README.md | Locally, `ctest` passes with the new test. All the jobs of the CI pass |
+| 3 | Dropped (D5). §4.3: `server::listen_address`, the acceptors and the sockets of the UDP clients, the test `listen_address`, `docs/build.md`, NEWS, README.md | Locally, `ctest` passes with the new test. All the jobs of the CI pass |
 
 ## 6. Tests
 
@@ -229,6 +236,8 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 | `NEWS` | 1, 2, 3 | The changes |
 | `README.md` | 3 | `server::listen_address` |
 
+Phase 3 is dropped (D5), so the files of Phase 3 do not change in it.
+
 ## 8. Out of scope
 
 - rcssclient over IPv6: it opens an IPv4 UDP socket only (§2.3), so it cannot connect to a server that listens on an IPv6 address. Recorded in `docs/dev/todo.md`.
@@ -237,6 +246,7 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - A check that the string server parameters are UTF-8 (S6).
 - Unit tests of `json_quoted()` in C++: the unit tests by CTest are left by `docs/plan/2026-12-08-00_dev-environment.md` (D6), already in `docs/dev/todo.md`. The test `json_strings` checks the function through the server (S9).
 - A command-line argument with a space or a tab fails to parse (`rcss/conf/parser.cpp`). Found in Phase 2. The test `json_strings` gives its value in a configuration file (S9). Recorded in `docs/dev/todo.md`.
+- R4, the address to listen on (`server::listen_address`): dropped by D5. Recorded in `docs/dev/todo.md`, with the quotes that the parser needs for an address (4.3.2).
 
 ## 9. Record
 
@@ -273,3 +283,12 @@ Next: Phase 2 (§4.2), after Hidehisa confirms Phase 1 and the start of Phase 2.
 - Checked: `json_quoted()` for all the bytes, the build, `ctest` with the 7 tests, and the failures of the new test without the changes and without the check of `XPMHolder` (4.2.2).
 
 Next: Phase 3 (§4.3), after Hidehisa confirms Phase 2 and the start of Phase 3.
+
+### 2026-12-10: Phase 3 is dropped
+
+- At the start of Phase 3, Hidehisa decided to drop it (D5).
+- Found: the parser of the configuration takes an address only between quotes (4.3.2).
+- Recorded in `docs/dev/todo.md`: the request R4, and the unquoted values of the string parameters. Rewrote the item of rcssclient over IPv6, which named `server::listen_address`.
+- Decided: R4 (https://github.com/rcsoccersim/rcssserver/issues/160) and the Issue of Phase 3 are closed as not planned. The follow-up in rcssmonitor-web is told that the note on the address to listen on stays.
+
+Next: the merge into develop, by a PR from `fix/reported-issues`, after Hidehisa confirms.
