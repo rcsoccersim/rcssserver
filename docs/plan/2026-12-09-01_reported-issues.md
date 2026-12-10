@@ -3,7 +3,7 @@
 | Item | Content |
 |---|---|
 | Created | 2026-12-09 |
-| Last updated | 2026-12-09 |
+| Last updated | 2026-12-10 |
 | Target | rcssserver develop (f5b40da) |
 | Branch | `fix/reported-issues` (from develop; Hidehisa creates it on GitHub) |
 | Plan ID | SRV-03 |
@@ -15,7 +15,7 @@
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
 | 1 | The monitor commands: the side and the uniform number, and `change_player_type` (§4.1; D1, D2, S1–S4, S16, S17) | 4.1.2 (2026-12-09) | https://github.com/rcsoccersim/rcssserver/issues/171 |
-| 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | — | https://github.com/rcsoccersim/rcssserver/issues/172 |
+| 2 | The strings of JSON, and the characters of a team graphic (§4.2; D1, D3, S5–S9, S16, S17) | 4.2.2 (2026-12-10) | https://github.com/rcsoccersim/rcssserver/issues/172 |
 | 3 | The address to listen on (§4.3; D1, D4, S10–S16) | — | https://github.com/rcsoccersim/rcssserver/issues/173 |
 
 ## 1. Purpose and policy
@@ -103,7 +103,7 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 | S6 | The escapes: `"` and `\` by `\"` and `\\`; U+0008, U+000C, U+000A, U+000D and U+0009 by `\b`, `\f`, `\n`, `\r` and `\t`; the other characters from U+0000 to U+001F by `\u00XX` (lower-case hexadecimal digits). The other bytes, also DEL (0x7F) and the bytes from 0x80, are written as they are | RFC 8259 §7 requires these escapes only. The strings from the clients are ASCII (§2.2, D3). Only a string server parameter, given by the operator, can have other bytes, which are taken as UTF-8 |
 | S7 | `json_quoted()` replaces `std::quoted` in all the JSON writers (`SerializerMonitorJSON` in `src/serializermonitor.cpp`, `src/serializercommonjson.cpp`, `src/heteroplayer.cpp` and `src/initsenderlogger.cpp`), also for the literal keys. The writers of S-expressions keep `std::quoted` | One way to write a JSON string, so that a new string is not written by `std::quoted` by mistake. In S-expressions, `std::quoted` is the right escape |
 | S8 | `XPMHolder` checks each color line and pixel line after reading it: a character other than 0x20 to 0x7E and tab (0x09) makes the team graphic invalid (`clear()`). The tabs are still replaced with spaces when the lines are written. The unused `printEscaped()` stays | XPM uses ASCII characters. A tab is common between the character and the color in a color line. The smallest change |
-| S9 | The test of Phase 2 uses a JSON game log (`server::game_log_version=-1`) and a JSON monitor. `server::ws_allowed_origins` is given with control characters on the command line (it has no effect while `server::ws_port` is 0). Its value in the `server_param` of the monitor and of the game log is parsed by the json module of Python, and is the same as given. An online coach sends a team graphic with a tab (accepted), one with a control character and one with a byte from 0x80 (both rejected) | The json module of Python rejects a control character in a string, so it checks the escapes. The parameter puts control characters into the JSON without a client, after the check of `XPMHolder` keeps them out of the team graphics |
+| S9 | The test of Phase 2 uses a JSON game log (`server::game_log_version=-1`) and a JSON monitor. `server::ws_allowed_origins` is given with control characters on the command line (it has no effect while `server::ws_port` is 0). Its value in the `server_param` of the monitor and of the game log is parsed by the json module of Python, and is the same as given. An online coach sends a team graphic with a tab (accepted), one with a control character and one with a byte from 0x80 (both rejected). Changed in Phase 2 (2026-12-10): the value is given in a configuration file read by `include=`, not on the command line, as a command-line argument with a tab or a space fails to parse (§8, 4.2.2) | The json module of Python rejects a control character in a string, so it checks the escapes. The parameter puts control characters into the JSON without a client, after the check of `XPMHolder` keeps them out of the team graphics |
 | S10 | `Stadium::openAcceptors()` parses `server::listen_address` by `boost::asio::ip::make_address()`. For a value that is not an address, the server prints an error and `main()` returns 1, as for a port that cannot be opened | No host name (D4): a host name can have several addresses. The same end as for the other errors of the network |
 | S11 | Empty: as now. An address: UDP, TCP and WebSocket bind it. An IPv6 address makes the sockets IPv6 only (`v6_only`), so `::` is all the IPv6 interfaces, without IPv4; `0.0.0.0` is all the IPv4 interfaces | The behavior of a given address does not depend on the default of `IPV6_V6ONLY` of the OS. The dual stack of TCP and WebSocket stays with the empty value |
 | S12 | The socket of a UDP client (`UDPConnection`) is opened with the protocol of the address. With an address given, it is bound to the address (port 0) before it is connected | The replies to the client come from that address, and the sockets of the clients are on that address too |
@@ -163,6 +163,23 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - `docs/build.md`: the test in the list of the tests.
 - NEWS: the fix of the strings of JSON, and the team graphics that are rejected now.
 
+#### 4.2.2 Implementation (2026-12-10)
+
+- `src/utility.h` and `src/utility.cpp`: `json_quoted( std::string_view )` returns a `JSONQuoted`, which holds the view, and its `operator<<` writes the JSON string (S5, S6). Hidehisa asked about its cost against `std::quoted`, which in libstdc++ builds a temporary `std::ostringstream` on each call. `json_quoted()` builds none, and writes the runs of the characters that need no escape at once by `std::ostream::write()`, as Hidehisa chose.
+- `src/serializermonitor.cpp` (`SerializerMonitorJSON`, 64 places), `src/serializercommonjson.cpp` (8), `src/heteroplayer.cpp` (1) and `src/initsenderlogger.cpp` (3, one of them in a comment): `json_quoted()` for `std::quoted`, also for the literal keys (S7). The files include `utility.h` instead of `<iomanip>`, which `src/initsenderlogger.cpp` keeps for `std::put_time`. `std::quoted` is left in the S-expression writer of `src/xpmholder.cpp` only.
+- `src/xpmholder.cpp`: `is_xpm_text()` in the unnamed namespace checks a color line or a pixel line in the condition of `std::sscanf` that reads it, so that a character other than 0x20 to 0x7E and tab makes the team graphic invalid (S8).
+- `test/smoke_test.py`:
+  - `udp_wait_for()` reads the datagrams of a socket until an expected one comes. `udp_olcoach()` sends the init of an online coach over UDP. `team_graphic()` makes the command of a tile of 8 x 8 pixels in one color.
+  - `test_json_strings`: as in 4.2.1, except that `server::ws_allowed_origins` is given in a configuration file, which the test writes in its temporary directory and gives by `include=`, as a command-line argument with a tab or a space fails to parse (S9, §8). Its value `a\tb\nc\rd\be\ff\x01g\x1fh` has the five control characters that JSON escapes in short forms, and two that it escapes by `\u00XX`. The monitor gets the accepted team graphic with its tab replaced with a space.
+- `test/CMakeLists.txt`: `add_smoke_test(json_strings 16050)`. `docs/build.md`: the test in the list of the tests (S16).
+- NEWS: the fix of the strings of JSON, the team graphics that are rejected now, and the new smoke test in the changes of the CMake build.
+- `docs/dev/todo.md`: the command-line argument with a space or a tab (§8).
+- Checked before the commit, on Ubuntu 24.04 (GCC 13.3, CMake 3.28), with a CMake build (Debug) out of the source tree:
+  - By a small program: `json_quoted()` writes each byte from 0x00 to 0x7F so that the json module of Python reads it back the same, and writes the bytes from 0x80 to 0xFF as they are.
+  - A full rebuild gives no new warning.
+  - `ctest` passes the 7 tests (`version` and the 6 smoke tests).
+  - The new test fails with the server built from the commit of Phase 1, without the changes: the first `server_param` of the monitor is not JSON. With the changes but without the check of `src/xpmholder.cpp`, it fails at the team graphic (1 0), which is replied `(ok team_graphic 1 0)`.
+
 ### 4.3 Phase 3: The address to listen on
 
 #### 4.3.1 Design
@@ -219,6 +236,7 @@ On develop f5b40da. The reports name 8f1097c; the code that they name is the sam
 - More than one address, and host names, for `server::listen_address` (D4).
 - A check that the string server parameters are UTF-8 (S6).
 - Unit tests of `json_quoted()` in C++: the unit tests by CTest are left by `docs/plan/2026-12-08-00_dev-environment.md` (D6), already in `docs/dev/todo.md`. The test `json_strings` checks the function through the server (S9).
+- A command-line argument with a space or a tab fails to parse (`rcss/conf/parser.cpp`). Found in Phase 2. The test `json_strings` gives its value in a configuration file (S9). Recorded in `docs/dev/todo.md`.
 
 ## 9. Record
 
@@ -246,3 +264,12 @@ Next: Phase 1 (§4.1), after Hidehisa confirms its start.
 - Checked: the build, `ctest` with the 6 tests, and the failure of the new test without the changes (4.1.2).
 
 Next: Phase 2 (§4.2), after Hidehisa confirms Phase 1 and the start of Phase 2.
+
+### 2026-12-10: Phase 2 is implemented
+
+- Implemented Phase 2 (4.2.2).
+- Decided: `json_quoted()` writes the runs of the characters that need no escape at once (Hidehisa, after asking about its cost against `std::quoted`). The test gives `server::ws_allowed_origins` in a configuration file (S9).
+- Found: a command-line argument with a space or a tab fails to parse. Recorded in `docs/dev/todo.md` (§8).
+- Checked: `json_quoted()` for all the bytes, the build, `ctest` with the 7 tests, and the failures of the new test without the changes and without the check of `XPMHolder` (4.2.2).
+
+Next: Phase 3 (§4.3), after Hidehisa confirms Phase 2 and the start of Phase 3.

@@ -16,3 +16,7 @@ The work that a plan left for later. Each item names the plan and its decision.
 
 - rcssclient over IPv6. It opens an IPv4 UDP socket and resolves the host for IPv4 only (`src/client.cpp`), so it cannot connect to a server that listens on an IPv6 address (`server::listen_address`). Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
 - The scanset of the team names, `%15[+-_a-zA-Z0-9]` (the init of the players and of the online coaches, `src/stadium.cpp`), has the range from `+` to `_`, so a team name can have `\` and `,./:;<=>?@[]^`. Find out whether the range is meant, or the three characters `+`, `-` and `_`. Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
+
+## Configuration
+
+- A command-line argument with a space or a tab fails to parse. `Parser::parse( int argc, const char * const * argv )` (`rcss/conf/parser.cpp`) puts such an argument between single quotes, with the name of the parameter, e.g. `'server::team_l_start=a b'`, which is not read as a parameter (`cmd line args: 1: error`). Such a value can be given in a configuration file read by `include=<file>`. Found and left by `docs/plan/2026-12-09-01_reported-issues.md` (S9, §8).

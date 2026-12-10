@@ -33,6 +33,7 @@
 #include "serverparam.h"
 #include "playerparam.h"
 #include "heteroplayer.h"
+#include "utility.h"
 
 #include <iomanip>
 
@@ -549,16 +550,16 @@ InitSenderLoggerJSON::sendHeader()
     transport() << "[\n";
 
     // transport() << '{'
-    //             << std::quoted( "type" ) << ':' << std::quoted( "header" );
+    //             << json_quoted( "type" ) << ':' << json_quoted( "header" );
 
     transport() << '{'
-                << std::quoted( "version" ) << ':' << std::quoted( VERSION )
+                << json_quoted( "version" ) << ':' << json_quoted( VERSION )
                 << "}";
 
     transport() << ",\n";
     const std::time_t t = stadium().getStartTime();
     transport() << '{'
-                << std::quoted( "timestamp" ) << ':'
+                << json_quoted( "timestamp" ) << ':'
                 << '"' << std::put_time( std::localtime( &t ), "%FT%T%z" ) << '"'
                 << '}';
 }
