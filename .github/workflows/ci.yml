@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   # The CMake builds on Ubuntu 24.04 and 26.04 (D4). Ubuntu 22.04, the oldest
-  # supported environment, is not in CI (D4), and neither is macOS, which is
-  # not tested (D23). The runners are named by their versions, not *-latest,
-  # which moves to a new image now and then (S3).
+  # supported environment, is the job cmake-oldest below. macOS is not in CI,
+  # as it is not tested (D23). The runners are named by their versions, not
+  # *-latest, which moves to a new image now and then (S3).
   cmake:
     name: CMake, ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -46,6 +46,45 @@ jobs:
         # The tarball of git archive is built, tested, installed, started
         # without LD_LIBRARY_PATH, and uninstalled (D8, S12), on every runner
         # (S21).
+        run: ./cmake-helper.sh distcheck
+
+  # The CMake build on Ubuntu 22.04, the oldest supported environment
+  # (docs/plan/2026-12-11-00_cxx20-byte-order.md, SRV-04, D2 and S2). It runs
+  # in the container ubuntu:22.04, which has the versions of apt only (GCC 11,
+  # CMake 3.22, Boost 1.74): a runner image of GitHub has its own CMake
+  # besides the one of apt. The container runs as root, without sudo.
+  cmake-oldest:
+    name: CMake, ubuntu:22.04 (container)
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install the packages
+        # Before the checkout, which makes a working tree of git only if git
+        # is installed (with ca-certificates for HTTPS); distcheck needs it.
+        # python3 runs the smoke tests, which test/CMakeLists.txt skips
+        # without it. libfl-dev for FlexLexer.h, as in the cmake job.
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake bison flex libfl-dev libboost-dev zlib1g-dev \
+            python3 git ca-certificates
+      - uses: actions/checkout@v5
+      - name: Mark the working tree as safe for git
+        # The files of the checkout are owned by a user other than root of
+        # the container, so git refuses the working tree in the later steps.
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel "$(getconf _NPROCESSORS_ONLN)"
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: distcheck of CMake
+        # It checks the install and cmake/*.cmake with CMake 3.22. As root,
+        # the source tree that it makes read-only stays writable; the cmake
+        # job catches a build that writes into it.
         run: ./cmake-helper.sh distcheck
 
   # autotools stays as the second build system, and makes the release
