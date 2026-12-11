@@ -11,6 +11,11 @@ The work that a plan left for later. Each item names the plan and its decision.
 
 - CI on Ubuntu 22.04 (CMake 3.22, Boost 1.74), the oldest supported environment. CI runs on Ubuntu 24.04 and 26.04 only. Left by `docs/plan/2026-12-08-00_dev-environment.md` (D4, §8).
 - Remove the compiler warnings, and make them errors in CI (`-Werror`). GCC 13 of Ubuntu 24.04 gives one warning (`-Wshift-negative-value` in `rcss/clang/clangutil.cpp:88`). Left by `docs/plan/2026-12-08-00_dev-environment.md` (D11, §8).
+- Shorten the wait for CI. The jobs run in parallel, so the longest one, the autotools job, decides when the result is out: about 5 minutes in https://github.com/rcsoccersim/rcssserver/actions/runs/48682390869 (make distcheck 110 s, the CMake build and the tests of the tarball 81 s, and the CMake build in the source tree configured by autotools 79 s). E.g. its last step builds everything only to check that the CMake build does not include the config.h of autotools; building only a target that includes config.h may be enough (not checked). The CMake job on ubuntu-26.04 overlaps the CMake build of the tarball (the same OS, compiler and CMake), but removing it would not shorten the wait, and its distcheck is the only one with CMake 4 (`docs/plan/2026-12-08-00_dev-environment.md`, S21). Noted after the CI of https://github.com/rcsoccersim/rcssserver/pull/174 (2026-12-11).
+
+## Code
+
+- Replace the byte swaps of this repository with `std::byteswap` of C++23, once C++23 is required. `docs/plan/2026-12-11-00_cxx20-byte-order.md` (Phase 3) writes them, as GCC 11 of Ubuntu 22.04 does not have `std::byteswap`. Left by that plan (§8).
 
 ## Network and protocol
 
