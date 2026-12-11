@@ -95,6 +95,9 @@
     been header-only since Boost 1.69, and Boost 1.89 removed its stub
     library, so that the build failed with Boost 1.89 or later.
 
+  * A compiler that supports C++20 is now required, by both CMake and
+    configure: e.g. GCC 11 or later.
+
   * Changes of the CMake build:
     - CMake 3.22 or later is required.
     - The default install prefix is ~/.local instead of /usr/local, so

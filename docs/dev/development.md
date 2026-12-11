@@ -92,14 +92,16 @@ The test `version` (`test/check_version.cmake`) checks that `CMakeLists.txt` and
 | Job | Runners | Steps |
 |---|---|---|
 | CMake | Ubuntu | Configure (Release), build, `ctest`, `./cmake-helper.sh distcheck` |
+| CMake, oldest | Ubuntu 22.04, in the container `ubuntu:22.04` on an Ubuntu runner | Install the packages by apt, and the same steps as the CMake job |
 | autotools | Ubuntu | `./bootstrap`, `./configure`, `make -j distcheck`, and the CMake build and `ctest` of the tarball of `make dist` |
 
 - The runners are named by their versions in `ci.yml`, not `*-latest`, so that the CI does not change when GitHub moves `*-latest` to a new image.
-- The CI does not run on the oldest supported environment ([docs/build.md](../build.md#requirements), and [todo.md](todo.md)). A command of CMake newer than the minimum version, or a feature of Boost newer than the one of that environment, is not caught.
+- The job `cmake-oldest` builds on the oldest supported environment ([docs/build.md](../build.md#requirements)), Ubuntu 22.04, so that a command of CMake newer than the minimum version, or a feature of the compiler or of Boost newer than the ones of that environment, is caught. It runs in a container, which has the versions of apt only: a runner image of GitHub has its own CMake besides the one of apt. The container runs as root, so its distcheck does not catch a build that writes into the source tree; the CMake job catches it.
 
 To reproduce the CI locally:
 
 - The CMake job: `./cmake-helper.sh test` and `./cmake-helper.sh distcheck`. `distcheck` makes the tarball from HEAD: commit your changes first.
+- The job on Ubuntu 22.04: in a container `ubuntu:22.04` (e.g. with Docker), install the packages of `cmake-oldest` in `ci.yml`, clone the repository, and run `./cmake-helper.sh test` and `./cmake-helper.sh distcheck` in it.
 - The autotools job: in a clean copy of the repository (e.g. `git clone . ../rcssserver-check`), run `./bootstrap`, `./configure` and `make -j"$(nproc)" distcheck`. Then build the tarball `rcssserver-VERSION.tar.gz` with CMake: extract it, and run `./cmake-helper.sh test` in it.
 - macOS is not in the CI, and is not supported. [docs/build.md](../build.md#macos-not-supported) keeps the steps for macOS for reference, which were checked while macOS was in the CI (`docs/plan/2026-12-08-00_dev-environment.md`, S14 and D23).
 

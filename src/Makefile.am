@@ -92,6 +92,7 @@ noinst_HEADERS = \
 	arm.h \
 	audio.h \
 	bodysender.h \
+	byteorder.h \
 	coach.h \
 	csvsaver.h \
 	dispsender.h \

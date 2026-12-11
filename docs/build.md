@@ -10,7 +10,7 @@ It can also be built with autotools (`./configure`), the build system of the pas
 
 | Item | Version | Note |
 |---|---|---|
-| C++ compiler | C++17 | GCC or Clang |
+| C++ compiler | C++20 | GCC 11 or later, or Clang |
 | CMake | 3.22 or later | |
 | Boost | 1.70 or later | Only the headers are used (Asio and Beast) |
 | bison | 3 | |

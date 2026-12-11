@@ -11,7 +11,9 @@ endif()
 
 project(RCSSServer VERSION 19.0.0)
 
-set(CMAKE_CXX_STANDARD 17)
+# C++20 for std::endian and std::bit_cast of <bit>
+# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -56,18 +58,6 @@ elseif(APPLE)
 else()
   set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
-
-include(CheckIncludeFileCXX)
-
-check_include_file_cxx("sys/socket.h" HAVE_SYS_SOCKET_H)
-check_include_file_cxx("sys/param.h" HAVE_SYS_PARAM_H)
-check_include_file_cxx("sys/time.h" HAVE_SYS_TIME_H)
-check_include_file_cxx("netinet/in.h" HAVE_NETINET_IN_H)
-check_include_file_cxx("arpa/inet.h" HAVE_ARPA_INET_H)
-check_include_file_cxx("netdb.h" HAVE_NETDB_H)
-check_include_file_cxx("unistd.h" HAVE_UNISTD_H)
-check_include_file_cxx("poll.h" HAVE_POLL_H)
-check_include_file_cxx("pwd.h" HAVE_PWD_H)
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config.h.cmake config.h)
 

@@ -11,7 +11,7 @@ For further reading, please check [the user's manual](https://rcsoccersim.readth
 
 ## :soccer: Quick Start
 
-rcssserver is written in C++17. It is built with [CMake](https://cmake.org/), and needs [Boost](https://www.boost.org/) (only its headers are used), bison, flex and zlib. [docs/build.md](docs/build.md#requirements) lists their versions.
+rcssserver is written in C++20. It is built with [CMake](https://cmake.org/), and needs [Boost](https://www.boost.org/) (only its headers are used), bison, flex and zlib. [docs/build.md](docs/build.md#requirements) lists their versions.
 
 First, install the tools and libraries. On Ubuntu:
 

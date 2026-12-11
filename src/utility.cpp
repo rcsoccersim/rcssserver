@@ -49,9 +49,6 @@
 #include <ctime>
 
 #include <sys/types.h>
-#ifdef HAVE_PWD_H
-#include <pwd.h>
-#endif
 
 //#include "random.h"
 /*
@@ -127,6 +124,8 @@
 //#  include <windows.h>
 #  include <shlobj.h>
 //#  include <stdio.h>
+#else
+#  include <pwd.h> // getpwnam
 #endif
 
 std::string

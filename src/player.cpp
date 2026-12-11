@@ -1746,8 +1746,8 @@ Player::move( double x,
             send( "(warning moving_to_opponent_field)" );
         }
 
-        M_pos.x = x * side();
-        M_pos.y = y * side();
+        M_pos.x = x * static_cast< double >( side() );
+        M_pos.y = y * static_cast< double >( side() );
         M_stadium.collisions();
     }
     else if ( ( M_stadium.playmode() == PM_FreeKick_Left
@@ -1757,8 +1757,8 @@ Player::move( double x,
         if ( ServerParam::instance().goalieMaxMoves() < 0
              || M_goalie_moves_since_catch < ServerParam::instance().goalieMaxMoves() )
         {
-            M_pos.x = x * side();
-            M_pos.y = y * side();
+            M_pos.x = x * static_cast< double >( side() );
+            M_pos.y = y * static_cast< double >( side() );
             ++M_goalie_moves_since_catch;
         }
         else
