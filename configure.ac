@@ -182,7 +182,9 @@ AC_SUBST(LIBTOOL_DEPS)
 # check C++
 ##################################################
 
-AX_CXX_COMPILE_STDCXX_17(noext)
+# C++20, as CMAKE_CXX_STANDARD of CMakeLists.txt
+# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1 and S4)
+AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
 
 ##################################################
 # check boost

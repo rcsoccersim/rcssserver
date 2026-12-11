@@ -425,7 +425,7 @@ Referee::crossGoalLine( const Side side,
         return false;
     }
 
-    if ( ( side * M_stadium.ball().pos().x ) >= 0 )
+    if ( ( static_cast< double >( side ) * M_stadium.ball().pos().x ) >= 0 )
     {
         //ball in wrong half
         //          std::cout << time << ": wrong_half\n";

@@ -11,7 +11,9 @@ endif()
 
 project(RCSSServer VERSION 19.0.0)
 
-set(CMAKE_CXX_STANDARD 17)
+# C++20 for std::endian and std::bit_cast of <bit>
+# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(NOT CMAKE_BUILD_TYPE)
