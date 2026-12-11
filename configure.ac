@@ -23,83 +23,12 @@ AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
 
-#ACX_PTHREAD([LIBS="$PTHREAD_LIBS $LIBS"
-#             CFLAGS="$CFLAGS $PTHREAD_CFLAGS"
-#             CXXFLAGS="$CXXFLAGS $PTHREAD_CFLAGS"
-#             CC="$PTHREAD_CC"])
-
 ##################################################
 # Checks for libraries.
 ##################################################
 AC_CHECK_LIB([m], [cos])
-dnl AC_CHECK_LIB(expat, XML_Parse)
-#AC_CHECK_LIB([z], [deflate])
-#AC_SUBST(GZ_LIBS)
-#AC_CHECK_LIB([z], [deflate],
-#             [AC_DEFINE([HAVE_LIBZ], [1],
-#                        [Define to 1 if you have the `z' library (-lz).])
-#              GZ_LIBS="-lz"])
 AX_CHECK_ZLIB([],
               [AC_MSG_NOTICE(Zlib not found.)])
-
-##################################################
-# Checks for header files.
-##################################################
-
-AC_FUNC_ALLOCA
-#AC_HEADER_STDC
-AC_CHECK_HEADERS([arpa/inet.h fcntl.h])
-AC_CHECK_HEADERS([inttypes.h libintl.h libintl.h malloc.h netdb.h])
-AC_CHECK_HEADERS([netinet/in.h poll.h pwd.h stddef.h stdlib.h sys/param.h])
-AC_CHECK_HEADERS([sys/socket.h sys/time.h sys/types.h unistd.h])
-#AC_CHECK_HEADERS([winsock2.h])
-
-##################################################
-# Checks for typedefs, structures, and compiler characteristics.
-##################################################
-
-AC_HEADER_STDBOOL
-AC_C_CONST
-AC_C_INLINE
-AC_TYPE_INT16_T
-AC_TYPE_INT32_T
-AC_TYPE_INT8_T
-AC_TYPE_SIZE_T
-#AC_HEADER_TIME
-AC_STRUCT_TM
-AC_TYPE_UINT16_T
-AC_TYPE_UINT32_T
-AC_TYPE_UINT8_T
-AC_CHECK_TYPES([ptrdiff_t])
-
-AC_CHECK_TYPES([socklen_t], [], [], [
-#include <sys/types.h>
-#include <sys/socket.h>
-])
-
-
-##################################################
-# Checks for library functions.
-##################################################
-
-AC_FUNC_FORK
-AC_FUNC_MALLOC
-AC_FUNC_REALLOC
-AC_DIAGNOSE([obsolete],[your code may safely assume C89 semantics that RETSIGTYPE is void.
-Remove this warning and the `AC_CACHE_CHECK' when you adjust the code.])dnl
-AC_CACHE_CHECK([return type of signal handlers],[ac_cv_type_signal],[AC_COMPILE_IFELSE(
-[AC_LANG_PROGRAM([#include <sys/types.h>
-#include <signal.h>
-],
-		 [return *(signal (0, 0)) (0) == 1;])],
-		   [ac_cv_type_signal=int],
-		   [ac_cv_type_signal=void])])
-AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers
-		    (`int' or `void').])
-
-AC_FUNC_STRFTIME
-AC_CHECK_FUNCS([floor gethostbyname gettimeofday inet_ntoa memset mkdir pow rint])
-AC_CHECK_FUNCS([select socket sqrt strdup strerror])
 
 ##################################################
 # check flex
@@ -220,22 +149,7 @@ if test -n $enableval; then
 fi
 , RCSSCLIENT=rcssclient$EXEEXT)
 
-
-if ! test -z "$RCSSCLIENT"; then
-  AC_CHECK_FUNCS([select])
-  AC_FUNC_SELECT_ARGTYPES
-#  AC_ARG_WITH(ncurses,
-#        AS_HELP_STRING(--with-ncurses,use ncurses for rcssclient (default=yes)),
-#                       use_ncurses=$withval, use_ncurses=yes)
-#  if test "$use_ncurses" = "yes"; then
-#    AC_CHECK_LIB(ncurses, initscr,[
-#      AC_DEFINE(HAVE_LIBNCURSES, 1, [
-#        "Define to 1 if you have the `ncurses' library (-lncurses)."] )
-      AC_ARG_VAR(RCSSCLIENT_LIBS, The libs rcssclient needs)
-#      RCSSCLIENT_LIBS="-lncurses"
-#    ])
-#  fi
-fi
+AC_ARG_VAR(RCSSCLIENT_LIBS, The libs rcssclient needs)
 
 ##################################################
 # generated files
