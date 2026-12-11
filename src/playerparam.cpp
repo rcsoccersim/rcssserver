@@ -35,6 +35,7 @@
 
 #include "playerparam.h"
 
+#include "byteorder.h"
 #include "utility.h"
 
 #include <rcss/conf/parser.hpp>
@@ -47,21 +48,10 @@
 #include <cassert>
 #include <cstdlib>
 
-#ifdef HAVE_SYS_PARAM_H
-#include <sys/param.h> /* needed for htonl, htons, ... */
-#endif
-
-#ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>
-#endif
-
 #ifdef __CYGWIN__
 // cygwin is not win32
 #elif defined(_WIN32) || defined(__WIN32__) || defined (WIN32)
 #define RCSS_WIN
-#ifdef HAVE_WINSOCK2_H
-#include <winsock2.h> /* needed for htonl, htons, ... */
-#endif
 #endif
 
 #ifndef RCSS_WIN
@@ -389,44 +379,44 @@ PlayerParam::convertToStruct() const
 {
     player_params_t tmp;
 
-    tmp.player_types = htons( static_cast< Int16 >( playerTypes() ) );
-    tmp.subs_max = htons( static_cast< Int16 >( subsMax() ) );
-    tmp.pt_max = htons( static_cast< Int16 >( ptMax() ) );
+    tmp.player_types = rcss::host_to_net16( static_cast< Int16 >( playerTypes() ) );
+    tmp.subs_max = rcss::host_to_net16( static_cast< Int16 >( subsMax() ) );
+    tmp.pt_max = rcss::host_to_net16( static_cast< Int16 >( ptMax() ) );
 
-    tmp.player_speed_max_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSpeedMaxDeltaMin() ) ) ) );
-    tmp.player_speed_max_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSpeedMaxDeltaMax() ) ) ) );
-    tmp.stamina_inc_max_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * staminaIncMaxDeltaFactor() ) ) ) );
+    tmp.player_speed_max_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSpeedMaxDeltaMin() ) ) ) );
+    tmp.player_speed_max_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSpeedMaxDeltaMax() ) ) ) );
+    tmp.stamina_inc_max_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * staminaIncMaxDeltaFactor() ) ) ) );
 
-    tmp.player_decay_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerDecayDeltaMin() ) ) ) );
-    tmp.player_decay_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerDecayDeltaMax() ) ) ) );
-    tmp.inertia_moment_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * inertiaMomentDeltaFactor() ) ) ) );
+    tmp.player_decay_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerDecayDeltaMin() ) ) ) );
+    tmp.player_decay_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerDecayDeltaMax() ) ) ) );
+    tmp.inertia_moment_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * inertiaMomentDeltaFactor() ) ) ) );
 
-    tmp.dash_power_rate_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * dashPowerRateDeltaMin() ) ) ) );
-    tmp.dash_power_rate_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * dashPowerRateDeltaMax() ) ) ) );
-    tmp.player_size_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSizeDeltaFactor() ) ) ) );
+    tmp.dash_power_rate_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * dashPowerRateDeltaMin() ) ) ) );
+    tmp.dash_power_rate_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * dashPowerRateDeltaMax() ) ) ) );
+    tmp.player_size_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * playerSizeDeltaFactor() ) ) ) );
 
-    tmp.kickable_margin_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickableMarginDeltaMin() ) ) ) );
-    tmp.kickable_margin_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickableMarginDeltaMax() ) ) ) );
-    tmp.kick_rand_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickRandDeltaFactor() ) ) ) );
+    tmp.kickable_margin_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickableMarginDeltaMin() ) ) ) );
+    tmp.kickable_margin_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickableMarginDeltaMax() ) ) ) );
+    tmp.kick_rand_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickRandDeltaFactor() ) ) ) );
 
-    tmp.extra_stamina_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * extraStaminaDeltaMin() ) ) ) );
-    tmp.extra_stamina_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * extraStaminaDeltaMax() ) ) ) );
-    tmp.effort_max_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * effortMaxDeltaFactor() ) ) ) );
-    tmp.effort_min_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * effortMinDeltaFactor() ) ) ) );
-    tmp.random_seed = htonl( static_cast< Int32 >( randomSeed() ) );
+    tmp.extra_stamina_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * extraStaminaDeltaMin() ) ) ) );
+    tmp.extra_stamina_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * extraStaminaDeltaMax() ) ) ) );
+    tmp.effort_max_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * effortMaxDeltaFactor() ) ) ) );
+    tmp.effort_min_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * effortMinDeltaFactor() ) ) ) );
+    tmp.random_seed = rcss::host_to_net32( static_cast< Int32 >( randomSeed() ) );
 
-    tmp.new_dash_power_rate_delta_min = htonl( static_cast< Int32 >( roundint(( SHOWINFO_SCALE2 * newDashPowerRateDeltaMin() ) ) ) );
-    tmp.new_dash_power_rate_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * newDashPowerRateDeltaMax() ) ) ) );
-    tmp.new_stamina_inc_max_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * newStaminaIncMaxDeltaFactor() ) ) ) );
+    tmp.new_dash_power_rate_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint(( SHOWINFO_SCALE2 * newDashPowerRateDeltaMin() ) ) ) );
+    tmp.new_dash_power_rate_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * newDashPowerRateDeltaMax() ) ) ) );
+    tmp.new_stamina_inc_max_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * newStaminaIncMaxDeltaFactor() ) ) ) );
 
-    tmp.kick_power_rate_delta_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickPowerRateDeltaMin() ) ) ) );
-    tmp.kick_power_rate_delta_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickPowerRateDeltaMax() ) ) ) );
-    tmp.foul_detect_probability_delta_factor = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * foulDetectProbabilityDeltaFactor() ) ) ) );
+    tmp.kick_power_rate_delta_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickPowerRateDeltaMin() ) ) ) );
+    tmp.kick_power_rate_delta_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * kickPowerRateDeltaMax() ) ) ) );
+    tmp.foul_detect_probability_delta_factor = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * foulDetectProbabilityDeltaFactor() ) ) ) );
 
-    tmp.catchable_area_l_stretch_min = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * catchAreaLengthStretchMin() ) ) ) );
-    tmp.catchable_area_l_stretch_max = htonl( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * catchAreaLengthStretchMax() ) ) ) );
+    tmp.catchable_area_l_stretch_min = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * catchAreaLengthStretchMin() ) ) ) );
+    tmp.catchable_area_l_stretch_max = rcss::host_to_net32( static_cast< Int32 >( roundint( ( SHOWINFO_SCALE2 * catchAreaLengthStretchMax() ) ) ) );
 
-    tmp.allow_mult_default_type = htons( static_cast< Int16 >( allowMultDefaultType() ) );
+    tmp.allow_mult_default_type = rcss::host_to_net16( static_cast< Int16 >( allowMultDefaultType() ) );
     //tmp.allow_default_goalie = htons( static_cast< Int16 >( allowDefaultGoalie() ) );
 
     return tmp;

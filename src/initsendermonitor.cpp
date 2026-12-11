@@ -30,13 +30,7 @@
 #include "heteroplayer.h"
 #include "team.h"
 #include "serializermonitor.h"
-
-#ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>
-#endif
-#ifdef HAVE_WINSOCK2_H
-#include <winsock2.h>
-#endif
+#include "byteorder.h"
 
 namespace rcss {
 
@@ -181,7 +175,7 @@ InitSenderMonitorV2::sendServerParams()
 {
     dispinfo_t2 disp;
 
-    disp.mode = htons( PARAM_MODE );
+    disp.mode = rcss::host_to_net16( PARAM_MODE );
     disp.body.sparams = ServerParam::instance().convertToStruct();
 
     transport().write( reinterpret_cast< const char * >( &disp ),
@@ -194,7 +188,7 @@ InitSenderMonitorV2::sendPlayerParams()
 {
     dispinfo_t2 disp;
 
-    disp.mode = htons( PPARAM_MODE );
+    disp.mode = rcss::host_to_net16( PPARAM_MODE );
     disp.body.pparams = PlayerParam::instance().convertToStruct();
 
     transport().write( reinterpret_cast< const char * >( &disp ),
@@ -207,7 +201,7 @@ InitSenderMonitorV2::sendPlayerTypes()
 {
     dispinfo_t2 disp;
 
-    disp.mode = htons( PT_MODE );
+    disp.mode = rcss::host_to_net16( PT_MODE );
     for ( int i = 0; i < PlayerParam::instance().playerTypes(); ++i )
     {
         const HeteroPlayer * p = stadium().playerType( i );

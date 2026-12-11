@@ -38,6 +38,7 @@
 #include "playerparam.h"
 #include "csvsaver.h"
 
+#include "byteorder.h"
 #include "utility.h"
 
 #include <rcss/conf/builder.hpp>
@@ -54,20 +55,10 @@
 #include <cstring>
 #include <cstdlib>
 
-#ifdef HAVE_SYS_PARAM_H
-#include <sys/param.h> /* needed for htonl, htons, ... */
-#endif
-#ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>
-#endif
-
 #ifdef __CYGWIN__
 // cygwin is not win32
 #elif defined(_WIN32) || defined(__WIN32__) || defined (WIN32)
 #define RCSS_WIN
-#ifdef HAVE_WINSOCK2_H
-#include <winsock2.h> /* needed for htonl, htons, ... */
-#endif
 #endif
 
 #ifndef RCSS_WIN
@@ -1526,146 +1517,146 @@ ServerParam::convertToStruct() const
 {
     server_params_t tmp;
 
-    tmp.gwidth = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_goal_width ) );
-    tmp.inertia_moment = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_inertia_moment ) );
-    tmp.psize = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_size ) );
-    tmp.pdecay = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_decay ) );
-    tmp.prand = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand ) );
-    tmp.pweight = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_weight ) );
-    tmp.pspeed_max = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_speed_max ) );
-    tmp.paccel_max = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_accel_max ) );
-    tmp.stamina_max = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_stamina_max ) );
-    tmp.stamina_inc = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_stamina_inc ) );
-    tmp.recover_init = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_init ) );
-    tmp.recover_dthr = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_dec_thr ) );
-    tmp.recover_min = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_min ) );
-    tmp.recover_dec = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_dec ) );
-    tmp.effort_init = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_init ) );
-    tmp.effort_dthr = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_dec_thr ) );
-    tmp.effort_min = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_min ) );
-    tmp.effort_dec = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_dec ) );
-    tmp.effort_ithr = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_inc_thr ) );
-    tmp.effort_inc = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_inc ) );
-    tmp.kick_rand = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand ) );
-    tmp.team_actuator_noise = htons( static_cast< Int16 >( M_team_actuator_noise ) );
-    tmp.prand_factor_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand_factor_l ) );
-    tmp.prand_factor_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand_factor_r ) );
-    tmp.kick_rand_factor_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand_factor_l ) );
-    tmp.kick_rand_factor_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand_factor_r ) );
-    tmp.bsize = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_size ) );
-    tmp.bdecay = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_decay ) );
-    tmp.brand = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_rand ) );
-    tmp.bweight = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_weight ) );
-    tmp.bspeed_max = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_speed_max ) );
-    tmp.baccel_max = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_accel_max ) );
-    tmp.dprate = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_dash_power_rate ) );
-    tmp.kprate = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_power_rate ) );
-    tmp.kmargin = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kickable_margin ) );
-    tmp.ctlradius = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_control_radius ) );
-    tmp.ctlradius_width = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_control_radius_width ) );
-    tmp.maxp = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_power ) );
-    tmp.minp = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_power ) );
-    tmp.maxm = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_moment ) );
-    tmp.minm = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_moment ) );
-    tmp.maxnm = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_neck_moment ) );
-    tmp.minnm = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_neck_moment ) );
-    tmp.maxn = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_neck_angle ) );
-    tmp.minn = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_neck_angle ) );
-    tmp.visangle = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_visible_angle ) );
-    tmp.visdist = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_visible_distance ) );
-    tmp.windir = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_dir ) );
-    tmp.winforce = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_force ) );
-    tmp.winang = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_angle ) );
-    tmp.winrand = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_rand ) );
-    tmp.kickable_area = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kickable_area ) );
-    tmp.catch_area_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catchable_area_l ) );
-    tmp.catch_area_w = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catchable_area_w ) );
-    tmp.catch_prob = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catch_probability ) );
-    tmp.goalie_max_moves = htons( static_cast< Int16 >( M_goalie_max_moves ) );
-    tmp.ckmargin = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_corner_kick_margin ) );
-    tmp.offside_area = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_offside_active_area_size ) );
-    tmp.win_no = htons( static_cast< Int16 >( M_wind_none ) );
-    tmp.win_random = htons( static_cast< Int16 >( M_wind_random ) );
-    tmp.say_cnt_max = htons( static_cast< Int16 >( M_say_cnt_max ) );
-    tmp.SayCoachMsgSize = htons( static_cast< Int16 >( M_say_coach_msg_size ) );
-    tmp.clang_win_size = htons( static_cast< Int16 >( M_clang_win_size ) );
-    tmp.clang_define_win = htons( static_cast< Int16 >( M_clang_define_win ) );
-    tmp.clang_meta_win = htons( static_cast< Int16 >( M_clang_meta_win ) );
-    tmp.clang_advice_win = htons( static_cast< Int16 >( M_clang_advice_win ) );
-    tmp.clang_info_win = htons( static_cast< Int16 >( M_clang_info_win ) );
-    tmp.clang_mess_delay = htons( static_cast< Int16 >( M_clang_mess_delay ) );
-    tmp.clang_mess_per_cycle = htons( static_cast< Int16 >( M_clang_mess_per_cycle ) );
-    tmp.half_time = htons( static_cast< Int16 >( M_raw_half_time ) );
-    tmp.sim_st = htons( static_cast< Int16 >( M_simulator_step ) );
-    tmp.send_st = htons( static_cast< Int16 >( M_send_step ) );
-    tmp.recv_st = htons( static_cast< Int16 >( M_recv_step ) );
-    tmp.sb_step = htons( static_cast< Int16 >( M_sense_body_step ) );
-    tmp.lcm_st = htons( static_cast< Int16 >( M_lcm_step ) );
-    tmp.M_say_msg_size = htons( static_cast< Int16 >( M_say_msg_size ) );
-    tmp.M_hear_max = htons( static_cast< Int16 >( M_hear_max ) );
-    tmp.M_hear_inc = htons( static_cast< Int16 >( M_hear_inc ) );
-    tmp.M_hear_decay = htons( static_cast< Int16 >( M_hear_decay ) );
-    tmp.cban_cycle = htons( static_cast< Int16 >( M_catch_ban_cycle ) );
-    tmp.slow_down_factor = htons( static_cast< Int16 >( M_slow_down_factor ) );
-    tmp.useoffside = htons( static_cast< Int16 >( M_use_offside ) );
-    tmp.kickoffoffside = htons( static_cast< Int16 >( M_forbid_kick_off_offside ) );
-    tmp.offside_kick_margin = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_offside_kick_margin ) );
-    tmp.audio_dist = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_audio_cut_dist ) );
-    tmp.dist_qstep = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_quantize_step ) );
-    tmp.land_qstep = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_landmark_quantize_step ) );
+    tmp.gwidth = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_goal_width ) );
+    tmp.inertia_moment = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_inertia_moment ) );
+    tmp.psize = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_size ) );
+    tmp.pdecay = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_decay ) );
+    tmp.prand = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand ) );
+    tmp.pweight = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_weight ) );
+    tmp.pspeed_max = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_speed_max ) );
+    tmp.paccel_max = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_accel_max ) );
+    tmp.stamina_max = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_stamina_max ) );
+    tmp.stamina_inc = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_stamina_inc ) );
+    tmp.recover_init = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_init ) );
+    tmp.recover_dthr = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_dec_thr ) );
+    tmp.recover_min = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_min ) );
+    tmp.recover_dec = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_recover_dec ) );
+    tmp.effort_init = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_init ) );
+    tmp.effort_dthr = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_dec_thr ) );
+    tmp.effort_min = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_min ) );
+    tmp.effort_dec = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_dec ) );
+    tmp.effort_ithr = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_inc_thr ) );
+    tmp.effort_inc = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_effort_inc ) );
+    tmp.kick_rand = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand ) );
+    tmp.team_actuator_noise = rcss::host_to_net16( static_cast< Int16 >( M_team_actuator_noise ) );
+    tmp.prand_factor_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand_factor_l ) );
+    tmp.prand_factor_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_player_rand_factor_r ) );
+    tmp.kick_rand_factor_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand_factor_l ) );
+    tmp.kick_rand_factor_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_rand_factor_r ) );
+    tmp.bsize = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_size ) );
+    tmp.bdecay = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_decay ) );
+    tmp.brand = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_rand ) );
+    tmp.bweight = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_weight ) );
+    tmp.bspeed_max = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_speed_max ) );
+    tmp.baccel_max = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_accel_max ) );
+    tmp.dprate = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_dash_power_rate ) );
+    tmp.kprate = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kick_power_rate ) );
+    tmp.kmargin = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kickable_margin ) );
+    tmp.ctlradius = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_control_radius ) );
+    tmp.ctlradius_width = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_control_radius_width ) );
+    tmp.maxp = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_power ) );
+    tmp.minp = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_power ) );
+    tmp.maxm = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_moment ) );
+    tmp.minm = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_moment ) );
+    tmp.maxnm = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_neck_moment ) );
+    tmp.minnm = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_neck_moment ) );
+    tmp.maxn = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_neck_angle ) );
+    tmp.minn = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_min_neck_angle ) );
+    tmp.visangle = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_visible_angle ) );
+    tmp.visdist = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_visible_distance ) );
+    tmp.windir = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_dir ) );
+    tmp.winforce = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_force ) );
+    tmp.winang = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_angle ) );
+    tmp.winrand = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_wind_rand ) );
+    tmp.kickable_area = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_kickable_area ) );
+    tmp.catch_area_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catchable_area_l ) );
+    tmp.catch_area_w = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catchable_area_w ) );
+    tmp.catch_prob = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_catch_probability ) );
+    tmp.goalie_max_moves = rcss::host_to_net16( static_cast< Int16 >( M_goalie_max_moves ) );
+    tmp.ckmargin = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_corner_kick_margin ) );
+    tmp.offside_area = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_offside_active_area_size ) );
+    tmp.win_no = rcss::host_to_net16( static_cast< Int16 >( M_wind_none ) );
+    tmp.win_random = rcss::host_to_net16( static_cast< Int16 >( M_wind_random ) );
+    tmp.say_cnt_max = rcss::host_to_net16( static_cast< Int16 >( M_say_cnt_max ) );
+    tmp.SayCoachMsgSize = rcss::host_to_net16( static_cast< Int16 >( M_say_coach_msg_size ) );
+    tmp.clang_win_size = rcss::host_to_net16( static_cast< Int16 >( M_clang_win_size ) );
+    tmp.clang_define_win = rcss::host_to_net16( static_cast< Int16 >( M_clang_define_win ) );
+    tmp.clang_meta_win = rcss::host_to_net16( static_cast< Int16 >( M_clang_meta_win ) );
+    tmp.clang_advice_win = rcss::host_to_net16( static_cast< Int16 >( M_clang_advice_win ) );
+    tmp.clang_info_win = rcss::host_to_net16( static_cast< Int16 >( M_clang_info_win ) );
+    tmp.clang_mess_delay = rcss::host_to_net16( static_cast< Int16 >( M_clang_mess_delay ) );
+    tmp.clang_mess_per_cycle = rcss::host_to_net16( static_cast< Int16 >( M_clang_mess_per_cycle ) );
+    tmp.half_time = rcss::host_to_net16( static_cast< Int16 >( M_raw_half_time ) );
+    tmp.sim_st = rcss::host_to_net16( static_cast< Int16 >( M_simulator_step ) );
+    tmp.send_st = rcss::host_to_net16( static_cast< Int16 >( M_send_step ) );
+    tmp.recv_st = rcss::host_to_net16( static_cast< Int16 >( M_recv_step ) );
+    tmp.sb_step = rcss::host_to_net16( static_cast< Int16 >( M_sense_body_step ) );
+    tmp.lcm_st = rcss::host_to_net16( static_cast< Int16 >( M_lcm_step ) );
+    tmp.M_say_msg_size = rcss::host_to_net16( static_cast< Int16 >( M_say_msg_size ) );
+    tmp.M_hear_max = rcss::host_to_net16( static_cast< Int16 >( M_hear_max ) );
+    tmp.M_hear_inc = rcss::host_to_net16( static_cast< Int16 >( M_hear_inc ) );
+    tmp.M_hear_decay = rcss::host_to_net16( static_cast< Int16 >( M_hear_decay ) );
+    tmp.cban_cycle = rcss::host_to_net16( static_cast< Int16 >( M_catch_ban_cycle ) );
+    tmp.slow_down_factor = rcss::host_to_net16( static_cast< Int16 >( M_slow_down_factor ) );
+    tmp.useoffside = rcss::host_to_net16( static_cast< Int16 >( M_use_offside ) );
+    tmp.kickoffoffside = rcss::host_to_net16( static_cast< Int16 >( M_forbid_kick_off_offside ) );
+    tmp.offside_kick_margin = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_offside_kick_margin ) );
+    tmp.audio_dist = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_audio_cut_dist ) );
+    tmp.dist_qstep = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_quantize_step ) );
+    tmp.land_qstep = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_landmark_quantize_step ) );
 #ifdef NEW_QSTEP
-    tmp.dir_qstep = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep ) );
-    tmp.dist_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * dist_qstep_l ) );
-    tmp.dist_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * dist_qstep_r ) );
-    tmp.land_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * land_qstep_l ) );
-    tmp.land_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * land_qstep_r ) );
-    tmp.dir_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep_l ) );
-    tmp.dir_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep_r ) );
+    tmp.dir_qstep = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep ) );
+    tmp.dist_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * dist_qstep_l ) );
+    tmp.dist_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * dist_qstep_r ) );
+    tmp.land_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * land_qstep_l ) );
+    tmp.land_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * land_qstep_r ) );
+    tmp.dir_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep_l ) );
+    tmp.dir_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * dir_qstep_r ) );
 #else
-    tmp.dir_qstep = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.dist_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.dist_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.land_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.land_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.dir_qstep_l = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
-    tmp.dir_qstep_r = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.dir_qstep = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.dist_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.dist_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.land_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.land_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.dir_qstep_l = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
+    tmp.dir_qstep_r = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * -1 ) );
 #endif
-    tmp.CoachMode = htons( static_cast< Int16 >( M_coach_mode ) );
-    tmp.CwRMode = htons( static_cast< Int16 >( M_coach_with_referee_mode ) );
-    tmp.old_hear = htons( static_cast< Int16 >( M_old_coach_hear ) );
-    tmp.sv_st = htons( static_cast< Int16 >( M_send_vi_step ) );
+    tmp.CoachMode = rcss::host_to_net16( static_cast< Int16 >( M_coach_mode ) );
+    tmp.CwRMode = rcss::host_to_net16( static_cast< Int16 >( M_coach_with_referee_mode ) );
+    tmp.old_hear = rcss::host_to_net16( static_cast< Int16 >( M_old_coach_hear ) );
+    tmp.sv_st = rcss::host_to_net16( static_cast< Int16 >( M_send_vi_step ) );
 
 
-    tmp.slowness_on_top_for_left_team = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_slowness_on_top_for_left_team ) );
-    tmp.slowness_on_top_for_right_team = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_slowness_on_top_for_left_team ) );
+    tmp.slowness_on_top_for_left_team = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_slowness_on_top_for_left_team ) );
+    tmp.slowness_on_top_for_right_team = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_slowness_on_top_for_left_team ) );
 
-    tmp.ka_length = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_keepaway_length ) );
-    tmp.ka_width = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_keepaway_width ) );
+    tmp.ka_length = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_keepaway_length ) );
+    tmp.ka_width = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_keepaway_width ) );
 
-    tmp.ball_stuck_area = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_stuck_area ) );
+    tmp.ball_stuck_area = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_ball_stuck_area ) );
 
-    tmp.max_tackle_power = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_tackle_power ) );
-    tmp.max_back_tackle_power = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_back_tackle_power ) );
+    tmp.max_tackle_power = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_tackle_power ) );
+    tmp.max_back_tackle_power = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_max_back_tackle_power ) );
 
-    tmp.tackle_dist = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_dist ) );
-    tmp.tackle_back_dist = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_back_dist ) );
-    tmp.tackle_width = htonl( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_width ) );
+    tmp.tackle_dist = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_dist ) );
+    tmp.tackle_back_dist = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_back_dist ) );
+    tmp.tackle_width = rcss::host_to_net32( static_cast< Int32 >( SHOWINFO_SCALE2 * M_tackle_width ) );
 
 
-    tmp.start_goal_l = htons( static_cast< Int16 >( M_start_goal_l ) );
-    tmp.start_goal_r = htons( static_cast< Int16 >( M_start_goal_r ) );
+    tmp.start_goal_l = rcss::host_to_net16( static_cast< Int16 >( M_start_goal_l ) );
+    tmp.start_goal_r = rcss::host_to_net16( static_cast< Int16 >( M_start_goal_r ) );
 
-    tmp.fullstate_l = htons( static_cast< Int16 >( M_fullstate_l ) );
-    tmp.fullstate_r = htons( static_cast< Int16 >( M_fullstate_r ) );
+    tmp.fullstate_l = rcss::host_to_net16( static_cast< Int16 >( M_fullstate_l ) );
+    tmp.fullstate_r = rcss::host_to_net16( static_cast< Int16 >( M_fullstate_r ) );
 
-    tmp.drop_time = htons( static_cast< Int16 >( M_drop_ball_time ) );
+    tmp.drop_time = rcss::host_to_net16( static_cast< Int16 >( M_drop_ball_time ) );
 
-    tmp.synch_mode   = htons( static_cast< Int16 >( M_synch_mode ) );//pfr:SYNCH
-    tmp.synch_offset = htons( static_cast< Int16 >( M_synch_offset ) );//pfr:SYNCH
-    tmp.synch_micro_sleep = htons( static_cast< Int16 >( M_synch_micro_sleep ) );//pfr:SYNCH
+    tmp.synch_mode   = rcss::host_to_net16( static_cast< Int16 >( M_synch_mode ) );//pfr:SYNCH
+    tmp.synch_offset = rcss::host_to_net16( static_cast< Int16 >( M_synch_offset ) );//pfr:SYNCH
+    tmp.synch_micro_sleep = rcss::host_to_net16( static_cast< Int16 >( M_synch_micro_sleep ) );//pfr:SYNCH
 
-    tmp.point_to_ban =  htons( static_cast< Int16 >( M_point_to_ban ) );
-    tmp.point_to_duration =  htons( static_cast< Int16 >( M_point_to_duration ) );
+    tmp.point_to_ban =  rcss::host_to_net16( static_cast< Int16 >( M_point_to_ban ) );
+    tmp.point_to_duration =  rcss::host_to_net16( static_cast< Int16 >( M_point_to_duration ) );
 
     return tmp;
 }

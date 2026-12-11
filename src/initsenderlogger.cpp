@@ -33,16 +33,10 @@
 #include "serverparam.h"
 #include "playerparam.h"
 #include "heteroplayer.h"
+#include "byteorder.h"
 #include "utility.h"
 
 #include <iomanip>
-
-#ifdef HAVE_NETINET_IN_H
-#include <netinet/in.h>
-#endif
-#ifdef HAVE_WINSOCK2_H
-#include <winsock2.h>
-#endif
 
 namespace rcss {
 
@@ -270,7 +264,7 @@ InitSenderLoggerV3::sendHeader()
 void
 InitSenderLoggerV3::sendServerParams()
 {
-    Int16 mode = htons( PARAM_MODE );
+    Int16 mode = rcss::host_to_net16( PARAM_MODE );
     server_params_t param = ServerParam::instance().convertToStruct();
 
     transport().write( reinterpret_cast< const char * >( &mode ),
@@ -282,7 +276,7 @@ InitSenderLoggerV3::sendServerParams()
 void
 InitSenderLoggerV3::sendPlayerParams()
 {
-    Int16 mode = htons( PPARAM_MODE );
+    Int16 mode = rcss::host_to_net16( PPARAM_MODE );
     player_params_t param = PlayerParam::instance().convertToStruct();
 
     transport().write( reinterpret_cast< const char * >( &mode ),
@@ -294,7 +288,7 @@ InitSenderLoggerV3::sendPlayerParams()
 void
 InitSenderLoggerV3::sendPlayerTypes()
 {
-    Int16 mode = htons( PT_MODE );
+    Int16 mode = rcss::host_to_net16( PT_MODE );
 
     for ( int i = 0; i < PlayerParam::instance().playerTypes(); ++i )
     {
@@ -314,7 +308,7 @@ InitSenderLoggerV3::sendPlayerTypes()
 void
 InitSenderLoggerV3::sendPlayMode()
 {
-    Int16 mode = htons( PM_MODE );
+    Int16 mode = rcss::host_to_net16( PM_MODE );
     char pm = static_cast< char >( stadium().playmode() );
 
     transport().write( reinterpret_cast< const char * >( &mode ),
@@ -326,18 +320,18 @@ InitSenderLoggerV3::sendPlayMode()
 void
 InitSenderLoggerV3::sendTeam()
 {
-    Int16 mode = htons( TEAM_MODE );
+    Int16 mode = rcss::host_to_net16( TEAM_MODE );
     team_t teams[2];
 
     std::strncpy( teams[0].name,
                   stadium().teamLeft().name().c_str(),
                   std::min( stadium().teamLeft().name().length() + 1, size_t( 16 ) ) );
-    teams[0].score = htons( stadium().teamLeft().point() );
+    teams[0].score = rcss::host_to_net16( stadium().teamLeft().point() );
 
     std::strncpy( teams[1].name,
                   stadium().teamRight().name().c_str(),
                   std::min( stadium().teamRight().name().length() + 1, size_t( 16 ) ) );
-    teams[1].score = htons( stadium().teamRight().point() );
+    teams[1].score = rcss::host_to_net16( stadium().teamRight().point() );
 
     transport().write( reinterpret_cast< const char * >( &mode ),
                        sizeof( mode ) );

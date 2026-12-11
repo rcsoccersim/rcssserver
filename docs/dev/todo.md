@@ -14,13 +14,15 @@ The work that a plan left for later. Each item names the plan and its decision.
 
 ## Code
 
-- Replace the byte swaps of this repository with `std::byteswap` of C++23, once C++23 is required. `docs/plan/2026-12-11-00_cxx20-byte-order.md` (Phase 3) writes them, as GCC 11 of Ubuntu 22.04 does not have `std::byteswap`. Left by that plan (§8).
+- Replace `rcss::byteswap16()` and `rcss::byteswap32()` of `src/byteorder.h` with `std::byteswap` of C++23, once C++23 is required. GCC 11 of Ubuntu 22.04 does not have `std::byteswap`. Left by `docs/plan/2026-12-11-00_cxx20-byte-order.md` (§8).
+- Remove the code that is not compiled and that has htons and htonl: the block of `#if 0` in `src/logger.cpp` (`Logger::writeGameLogV1()` to `V4()`, replaced by `DispSenderLoggerV1` to `V3` and `InitSenderLoggerV1` to `V3`), with its declarations commented out in `src/logger.h`, and the code commented out in `src/logger.cpp`, `src/monitor.cpp`, `src/utility.h` (the macros `nstonl` and `nltons`) and `src/playerparam.cpp`. Left by `docs/plan/2026-12-11-00_cxx20-byte-order.md` (D9, §8).
 
 ## Network and protocol
 
 - rcssclient over IPv6. It opens an IPv4 UDP socket and resolves the host for IPv4 only (`src/client.cpp`). The server listens on IPv4 only over UDP, so this is needed only if the server listens on IPv6 over UDP, e.g. with the address to listen on (the next item). Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
 - The address to listen on: a parameter, e.g. `server::listen_address`, that chooses the address of the server's machine on which UDP, TCP and WebSocket listen, e.g. the loopback address only, so that the hosts on the same network cannot connect to a server used locally. Now UDP listens on `0.0.0.0`, and TCP and WebSocket on `::` with the IPv4-mapped addresses (or on `0.0.0.0`). Requested by https://github.com/rcsoccersim/rcssserver/issues/160 , and dropped by `docs/plan/2026-12-09-01_reported-issues.md` (D5), whose §4.3 has a design. An address has to be given between quotes (the unquoted values, in Configuration).
 - The scanset of the team names, `%15[+-_a-zA-Z0-9]` (the init of the players and of the online coaches, `src/stadium.cpp`), has the range from `+` to `_`, so a team name can have `\` and `,./:;<=>?@[]^`. Find out whether the range is meant, or the three characters `+`, `-` and `_`. Left by `docs/plan/2026-12-09-01_reported-issues.md` (§8).
+- The binary formats (the monitor protocols v1 and v2, and the game logs v1 to v3) write uninitialized bytes: the padding of the structures of `src/types.h` (e.g. after `mode` of `dispinfo_t2`) and the unused parts of their unions (e.g. the rest of `dispinfo_t` after a show, in the game log v1). They leak the memory of the server, and make the output differ between runs: two runs of the same game differed by 119,282 of the 418,608 bytes of the game log v1. Fill the structures with zeros before setting their fields. Found by `docs/plan/2026-12-11-00_cxx20-byte-order.md` (S19, §8).
 
 ## Configuration
 
