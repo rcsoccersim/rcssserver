@@ -37,7 +37,7 @@
 
 #include "serializercommonjson.h"
 
-#include <iomanip>
+#include "utility.h"
 
 namespace rcss {
 
@@ -55,7 +55,7 @@ void
 SerializerCommonJSON::serializeServerParamBegin( std::ostream & strm ) const
 {
     strm << "{"
-         << std::quoted( "server_param" ) << ":{";
+         << json_quoted( "server_param" ) << ":{";
 }
 
 
@@ -70,7 +70,7 @@ void
 SerializerCommonJSON::serializePlayerParamBegin( std::ostream & strm ) const
 {
     strm << "{"
-         << std::quoted( "player_param" ) << ":{";
+         << json_quoted( "player_param" ) << ":{";
 }
 
 
@@ -86,8 +86,8 @@ SerializerCommonJSON::serializePlayerTypeBegin( std::ostream & strm,
                                                 const int id ) const
 {
      strm << '{'
-          << std::quoted( "player_type" ) << ":{"
-          << std::quoted( "id" ) << ':' << id;
+          << json_quoted( "player_type" ) << ":{"
+          << json_quoted( "id" ) << ':' << id;
 }
 
 void
@@ -102,7 +102,7 @@ SerializerCommonJSON::serializeParam( std::ostream & strm,
                                        const std::string & name,
                                        const int param ) const
 {
-    strm << std::quoted( name ) << ':' << param;
+    strm << json_quoted( name ) << ':' << param;
 }
 
 void
@@ -110,7 +110,7 @@ SerializerCommonJSON::serializeParam( std::ostream & strm,
                                        const std::string & name,
                                        const bool param ) const
 {
-    strm << std::quoted( name ) << ':' << std::boolalpha << param;
+    strm << json_quoted( name ) << ':' << std::boolalpha << param;
 }
 
 void
@@ -118,7 +118,7 @@ SerializerCommonJSON::serializeParam( std::ostream & strm,
                                        const std::string & name,
                                        const double & param ) const
 {
-    strm << std::quoted( name ) << ':' << param;
+    strm << json_quoted( name ) << ':' << param;
 }
 
 void
@@ -126,7 +126,7 @@ SerializerCommonJSON::serializeParam( std::ostream & strm,
                                        const std::string & name,
                                        const std::string & param ) const
 {
-    strm << std::quoted( name ) << ':' << std::quoted( param );
+    strm << json_quoted( name ) << ':' << json_quoted( param );
 }
 
 

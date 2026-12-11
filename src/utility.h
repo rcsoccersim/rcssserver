@@ -41,7 +41,9 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <iosfwd>
 #include <string>
+#include <string_view>
 #include <algorithm> // min, max
 
 /*
@@ -151,5 +153,28 @@ bound( const T & low,
 
 std::string
 tildeExpand( const std::string & path_name );
+
+/*!
+  \brief a string to be written to a stream as a JSON string by <<: between
+  double quotes, with '"', '\' and the control characters from U+0000 to
+  U+001F escaped, as RFC 8259 requires. The other bytes are written as they
+  are. Like std::quoted, it keeps a view of the string, so it is used only in
+  the expression that writes it, as os << json_quoted( str ).
+  (docs/plan/2026-12-09-01_reported-issues.md D3, S5, S6)
+ */
+struct JSONQuoted {
+    std::string_view str;
+};
+
+inline
+JSONQuoted
+json_quoted( std::string_view str )
+{
+    return JSONQuoted{ str };
+}
+
+std::ostream &
+operator<<( std::ostream & os,
+            const JSONQuoted & quoted );
 
 #endif

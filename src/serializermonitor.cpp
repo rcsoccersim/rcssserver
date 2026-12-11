@@ -32,8 +32,6 @@
 #include "team.h"
 #include "xpmholder.h"
 
-#include <iomanip>
-
 namespace rcss {
 
 /*
@@ -464,11 +462,11 @@ time_to_json( std::ostream & os,
               const int time,
               const int stime )
 {
-    os << std::quoted( "time" ) << ':' << time;
+    os << json_quoted( "time" ) << ':' << time;
     if ( stime > 0 )
     {
         os << ',';
-        os << std::quoted( "stime" ) << ':' << stime;
+        os << json_quoted( "stime" ) << ':' << stime;
     }
 }
 
@@ -482,19 +480,19 @@ team_to_json( std::ostream & os,
         return;
     }
 
-    os << std::quoted( side ) << ':'; // key
+    os << json_quoted( side ) << ':'; // key
 
     os << '{'; // begin value object
-    os << std::quoted( "name" ) << ':';
-    if ( team.name().empty() ) os << "null"; else os << std::quoted( team.name() );
+    os << json_quoted( "name" ) << ':';
+    if ( team.name().empty() ) os << "null"; else os << json_quoted( team.name() );
 
     os << ','
-       << std::quoted( "score" ) << ':' << team.point();
+       << json_quoted( "score" ) << ':' << team.point();
     if ( team.penaltyTaken() > 0 )
     {
         os << ',';
-        os << std::quoted( "pen_score" ) << ':' << team.penaltyPoint() << ','
-           << std::quoted( "pen_miss" ) << ':' << team.penaltyTaken() - team.penaltyPoint();
+        os << json_quoted( "pen_score" ) << ':' << team.penaltyPoint() << ','
+           << json_quoted( "pen_miss" ) << ':' << team.penaltyTaken() - team.penaltyPoint();
     }
 
     os << '}'; // end value object
@@ -505,7 +503,7 @@ team_to_json( std::ostream & os,
 //                const Team & team_l,
 //                const Team & team_r )
 // {
-//     os << std::quoted( "teams" ) << ':';
+//     os << json_quoted( "teams" ) << ':';
 //     os << '{';
 //     team_to_json( os, team_l ); os << ',';
 //     team_to_json( os, team_r );
@@ -521,7 +519,7 @@ SerializerMonitorJSON::serializeTeam( std::ostream & os,
                                        const Team & team_r ) const
 {
     os << '{'; // begin team
-    os << std::quoted( "team" ) << ':'; // key
+    os << json_quoted( "team" ) << ':'; // key
 
     os << '{'; // start object
     time_to_json( os, time, stime ); os << ',';
@@ -539,7 +537,7 @@ SerializerMonitorJSON::serializePlayMode( std::ostream & os,
                                            const PlayMode pmode ) const
 {
     os << '{';
-    os << std::quoted( "playmode" ) << ':';
+    os << json_quoted( "playmode" ) << ':';
 
     os << '{';
     time_to_json( os, time, stime );
@@ -556,7 +554,7 @@ SerializerMonitorJSON::serializeShowBegin( std::ostream & os,
                                             const int time, const int stime ) const
 {
     os << '{';
-    os << std::quoted( "show" ) << ':';
+    os << json_quoted( "show" ) << ':';
 
     os << '{';
     time_to_json( os, time, stime );
@@ -576,7 +574,7 @@ SerializerMonitorJSON::serializePlayModeId( std::ostream & os,
                                              const PlayMode pmode ) const
 {
     static const char * playmode_strings[] = PLAYMODE_STRINGS;
-    os << std::quoted( "mode" ) << ':' << std::quoted( playmode_strings[pmode] );
+    os << json_quoted( "mode" ) << ':' << json_quoted( playmode_strings[pmode] );
 }
 
 
@@ -585,7 +583,7 @@ SerializerMonitorJSON::serializeScore( std::ostream & os,
                                         const Team & team_l,
                                         const Team & team_r ) const
 {
-    os << std::quoted( "team" ) << ':';
+    os << json_quoted( "team" ) << ':';
 
     os << '{'; // start object
     team_to_json( os, team_l ); os << ',';
@@ -603,15 +601,15 @@ void
 SerializerMonitorJSON::serializeBall( std::ostream & os,
                                        const Ball & ball ) const
 {
-    os << std::quoted( "ball" ) << ':'
+    os << json_quoted( "ball" ) << ':'
        << '{';
-    os << std::quoted( "x" ) << ':' << Quantize( ball.pos().x, POS_PREC )
+    os << json_quoted( "x" ) << ':' << Quantize( ball.pos().x, POS_PREC )
        << ','
-       << std::quoted( "y" ) << ':' << Quantize( ball.pos().y, POS_PREC )
+       << json_quoted( "y" ) << ':' << Quantize( ball.pos().y, POS_PREC )
        << ','
-       << std::quoted( "vx" ) << ':' << Quantize( ball.vel().x, POS_PREC )
+       << json_quoted( "vx" ) << ':' << Quantize( ball.vel().x, POS_PREC )
        << ','
-       << std::quoted( "vy" ) << ':' << Quantize( ball.vel().y, POS_PREC );
+       << json_quoted( "vy" ) << ':' << Quantize( ball.vel().y, POS_PREC );
     os << '}';
 
 }
@@ -619,7 +617,7 @@ SerializerMonitorJSON::serializeBall( std::ostream & os,
 void
 SerializerMonitorJSON::serializePlayerArrayBegin( std::ostream & os ) const
 {
-    os << std::quoted( "players" ) << ':'
+    os << json_quoted( "players" ) << ':'
        << '[';
 }
 
@@ -634,13 +632,13 @@ SerializerMonitorJSON::serializePlayerBegin( std::ostream & os,
                                               const Player & player ) const
 {
     os << '{'
-       << std::quoted( "side" ) << ':' << std::quoted( to_string( player.side() ) )
+       << json_quoted( "side" ) << ':' << json_quoted( to_string( player.side() ) )
        << ','
-       << std::quoted( "unum" ) << ':' << player.unum()
+       << json_quoted( "unum" ) << ':' << player.unum()
        << ','
-       << std::quoted( "type" ) << ':' << player.playerTypeId()
+       << json_quoted( "type" ) << ':' << player.playerTypeId()
        << ','
-       << std::quoted( "state" ) << ':' << player.state();
+       << json_quoted( "state" ) << ':' << player.state();
 }
 
 
@@ -656,18 +654,18 @@ SerializerMonitorJSON::serializePlayerPos( std::ostream & os,
                                             const Player & player ) const
 {
     os << ','
-       << std::quoted( "x" ) << ':' << Quantize( player.pos().x, POS_PREC )
+       << json_quoted( "x" ) << ':' << Quantize( player.pos().x, POS_PREC )
        << ','
-       << std::quoted( "y" ) << ':' << Quantize( player.pos().y, POS_PREC );
+       << json_quoted( "y" ) << ':' << Quantize( player.pos().y, POS_PREC );
     os << ','
-       << std::quoted( "vx" ) << ':' << Quantize( player.vel().x, POS_PREC )
+       << json_quoted( "vx" ) << ':' << Quantize( player.vel().x, POS_PREC )
        << ','
-       << std::quoted( "vy" ) << ':' << Quantize( player.vel().y, POS_PREC );
+       << json_quoted( "vy" ) << ':' << Quantize( player.vel().y, POS_PREC );
 
     os << ','
-       << std::quoted( "body" ) << ':' << Quantize( Rad2Deg( player.angleBodyCommitted() ), DIR_PREC );
+       << json_quoted( "body" ) << ':' << Quantize( Rad2Deg( player.angleBodyCommitted() ), DIR_PREC );
     os << ','
-       << std::quoted( "neck" ) << ':' << Quantize( Rad2Deg( player.angleNeckCommitted() ), DIR_PREC );
+       << json_quoted( "neck" ) << ':' << Quantize( Rad2Deg( player.angleNeckCommitted() ), DIR_PREC );
 }
 
 
@@ -678,9 +676,9 @@ SerializerMonitorJSON::serializePlayerArm( std::ostream & os,
     if ( player.arm().isPointing() )
     {
         os << ','
-           << std::quoted( "px" ) << ':' << Quantize( player.arm().dest().getX(), POS_PREC )
+           << json_quoted( "px" ) << ':' << Quantize( player.arm().dest().getX(), POS_PREC )
            << ','
-           << std::quoted( "py" ) << ':' << Quantize( player.arm().dest().getY(), POS_PREC );
+           << json_quoted( "py" ) << ':' << Quantize( player.arm().dest().getY(), POS_PREC );
     }
 }
 
@@ -689,9 +687,9 @@ void SerializerMonitorJSON::serializePlayerViewMode( std::ostream & os,
                                                       const Player & player ) const
 {
     os << ','
-       << std::quoted( "vq" ) << ':' << std::quoted( player.highQuality() ? "h" : "l" )
+       << json_quoted( "vq" ) << ':' << json_quoted( player.highQuality() ? "h" : "l" )
        << ','
-       << std::quoted( "vw" ) << ':' << Quantize( Rad2Deg( player.visibleAngle() ), DIR_PREC );
+       << json_quoted( "vw" ) << ':' << Quantize( Rad2Deg( player.visibleAngle() ), DIR_PREC );
 }
 
 
@@ -700,9 +698,9 @@ SerializerMonitorJSON::serializePlayerFocusPoint( std::ostream & os,
                                                   const Player & player ) const
 {
     os << ',';
-    os << std::quoted( "fdist" ) << ':' << Quantize( player.focusDist(), POS_PREC )
+    os << json_quoted( "fdist" ) << ':' << Quantize( player.focusDist(), POS_PREC )
        << ','
-       << std::quoted( "fdir" ) << ':' << Quantize( Rad2Deg( player.focusDir() ), DIR_PREC );
+       << json_quoted( "fdir" ) << ':' << Quantize( Rad2Deg( player.focusDir() ), DIR_PREC );
 }
 
 
@@ -711,13 +709,13 @@ SerializerMonitorJSON::serializePlayerStamina( std::ostream & os,
                                                const Player & player ) const
 {
     os << ','
-       << std::quoted( "stamina" ) << ':' << player.stamina()
+       << json_quoted( "stamina" ) << ':' << player.stamina()
        << ','
-       << std::quoted( "effort" ) << ':' << player.effort()
+       << json_quoted( "effort" ) << ':' << player.effort()
        << ','
-       << std::quoted( "recovery" ) << ':' << player.recovery()
+       << json_quoted( "recovery" ) << ':' << player.recovery()
        << ','
-       << std::quoted( "capacity" ) << ':' << player.staminaCapacity();
+       << json_quoted( "capacity" ) << ':' << player.staminaCapacity();
 }
 
 
@@ -728,9 +726,9 @@ void SerializerMonitorJSON::serializePlayerFocus( std::ostream & os,
          && player.getFocusTarget() )
     {
         os << ','
-           << std::quoted( "fside" ) << ':' << std::quoted( to_string( player.getFocusTarget()->side() ) )
+           << json_quoted( "fside" ) << ':' << json_quoted( to_string( player.getFocusTarget()->side() ) )
            << ','
-           << std::quoted( "fnum" ) << ':' << player.getFocusTarget()->unum();
+           << json_quoted( "fnum" ) << ':' << player.getFocusTarget()->unum();
     }
 }
 
@@ -741,31 +739,31 @@ SerializerMonitorJSON::serializePlayerCounts( std::ostream & os,
 
 {
     os << ','
-       // << std::quoted( "count" ) << ':'
+       // << json_quoted( "count" ) << ':'
        // << '{' // begin object
-       << std::quoted( "kick" ) << ':' << player.kickCount()
+       << json_quoted( "kick" ) << ':' << player.kickCount()
        << ','
-       << std::quoted( "dash" ) << ':' << player.dashCount()
+       << json_quoted( "dash" ) << ':' << player.dashCount()
        << ','
-       << std::quoted( "turn" ) << ':' << player.turnCount()
+       << json_quoted( "turn" ) << ':' << player.turnCount()
        << ','
-       << std::quoted( "catch" ) << ':' << player.catchCount()
+       << json_quoted( "catch" ) << ':' << player.catchCount()
        << ','
-       << std::quoted( "move" ) << ':' << player.moveCount()
+       << json_quoted( "move" ) << ':' << player.moveCount()
        << ','
-       << std::quoted( "turn_neck" ) << ':' << player.turnNeckCount()
+       << json_quoted( "turn_neck" ) << ':' << player.turnNeckCount()
        << ','
-       << std::quoted( "change_view" ) << ':' << player.changeViewCount()
+       << json_quoted( "change_view" ) << ':' << player.changeViewCount()
        << ','
-       << std::quoted( "say" ) << ':' << player.sayCount()
+       << json_quoted( "say" ) << ':' << player.sayCount()
        << ','
-       << std::quoted( "tackle" ) << ':' << player.tackleCount()
+       << json_quoted( "tackle" ) << ':' << player.tackleCount()
        << ','
-       << std::quoted( "pointto" ) << ':' << player.arm().getCounter()
+       << json_quoted( "pointto" ) << ':' << player.arm().getCounter()
        << ','
-       << std::quoted( "attentionto" ) << ':' << player.attentiontoCount()
+       << json_quoted( "attentionto" ) << ':' << player.attentiontoCount()
        << ','
-       << std::quoted( "change_focus" ) << ':' << player.changeFocusCount()
+       << json_quoted( "change_focus" ) << ':' << player.changeFocusCount()
        // << '}'// end object
         ;
 }
@@ -785,19 +783,19 @@ SerializerMonitorJSON::serializeTeamGraphic( std::ostream & os,
     }
 
     os << '{'
-       << std::quoted( "team_graphic" ) << ':';
+       << json_quoted( "team_graphic" ) << ':';
 
     os << '{'; // begin body
 
-    os << std::quoted( "side" ) << ':' << std::quoted( to_string( side ) );
+    os << json_quoted( "side" ) << ':' << json_quoted( to_string( side ) );
 
     os << ',';
-    os << std::quoted( "x" ) << ':' << x
+    os << json_quoted( "x" ) << ':' << x
        << ','
-       << std::quoted( "y" ) << ':' << y;
+       << json_quoted( "y" ) << ':' << y;
 
     os << ',';
-    os << std::quoted( "xpm" ) << ':'
+    os << json_quoted( "xpm" ) << ':'
        << '['; // begin xpm array
     bool first = true;
     for ( std::string str : xpm.data() )
@@ -805,7 +803,7 @@ SerializerMonitorJSON::serializeTeamGraphic( std::ostream & os,
         if ( first ) first = false; else os << ',';
 
         std::replace( str.begin(), str.end(), '\t', ' ' );
-        os << std::quoted( str );
+        os << json_quoted( str );
     }
     os << ']'; // end xpm array
 
@@ -821,16 +819,16 @@ SerializerMonitorJSON::serializeMsg( std::ostream & os,
                                      const char * msg ) const
 {
     os << '{'
-       << std::quoted( "msg" ) << ':';
+       << json_quoted( "msg" ) << ':';
 
     os << '{'; // begin object
     time_to_json( os, time, stime );
 
     os << ',';
-    os << std::quoted( "board" ) << ':' << board;
+    os << json_quoted( "board" ) << ':' << board;
 
     os << ',';
-    os << std::quoted( "message" ) << ':' << std::quoted( msg );
+    os << json_quoted( "message" ) << ':' << json_quoted( msg );
 
     os << '}'; // end object
 

@@ -57,6 +57,31 @@
   * Fix a write out of bounds when the server received a datagram of
     exactly 8192 bytes.
 
+  * Fix the monitor commands dispcard and dispdiscard with a uniform
+    number out of the range from 1 to 11: the server read outside its
+    array of the players, which could crash it or punish a player of
+    the other team. The monitor commands now reply
+    "(error illegal_command_form)" to a side or a uniform number out
+    of range, and do nothing: dispplayer, dispdiscard and dispcard to
+    a side other than 1 and -1 or a uniform number out of the range
+    from 1 to 11, and dispfoul to a side other than 1, 0 and -1.
+    dispplayer used to ignore them without a reply.
+
+  * Fix the monitor command change_player_type of the coach mode
+    (server::coach or server::coach_w_referee). The server always
+    replied "(error illegal_command_form)" to it.
+
+  * Fix the strings of the JSON monitor protocol and the JSON game log
+    (server::game_log_version=-1): the control characters (U+0000 to
+    U+001F) are now escaped, as JSON requires. A control character in
+    a string server parameter or in a team graphic used to make the
+    messages and the game log invalid JSON.
+
+  * The server now replies "(error invalid_xpm_data)" to a team graphic
+    of an online coach with a character other than the printable ASCII
+    characters and tab, and does not use it. A line feed in a team
+    graphic also used to break the line of the S-expression game log.
+
   * rcssclient now uses boost::asio. At the end of the standard input,
     it keeps receiving without using a whole CPU. It prints a datagram
     of 8192 bytes whole, and it exits with an error if the server name
@@ -82,9 +107,10 @@
     - "cmake --build build --target uninstall" removes the installed
       files.
     - ctest runs smoke tests, which need Python 3: the server starts
-      and stops, rcssclient connects, and players connect over UDP, TCP
-      and WebSocket. It also checks that CMakeLists.txt and
-      configure.ac have the same version.
+      and stops, rcssclient connects, players connect over UDP, TCP
+      and WebSocket, a monitor sends commands, and the strings of JSON
+      are checked. It also checks that CMakeLists.txt and configure.ac
+      have the same version.
     - cmake-helper.sh runs the frequently used CMake commands:
       configure, build, test, run, install, uninstall, dist, distcheck
       and clean. "./cmake-helper.sh help" shows the usage.

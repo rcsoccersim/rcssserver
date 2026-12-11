@@ -144,6 +144,8 @@ The tests are:
 | `smoke_start_stop` | The server starts, replies to a player over UDP, writes the game log and the text log, and stops on SIGINT |
 | `smoke_tcp` | A player connects over TCP |
 | `smoke_websocket` | A player connects over WebSocket |
+| `smoke_monitor_commands` | In the coach mode, a monitor with the JSON protocol: the commands with a side or a uniform number out of range get `(error illegal_command_form)` and change nothing, and `dispcard` and `change_player_type` are done |
+| `smoke_json_strings` | A string server parameter with control characters, given in a configuration file, is the same in the JSON monitor protocol and in the JSON game log, and the team graphics of an online coach with a control character or a byte from 0x80 get `(error invalid_xpm_data)` |
 | `smoke_rcssclient` | `rcssclient` connects (unless `ENABLE_RCSSCLIENT` is off) |
 
 - The smoke tests are written in Python 3. If Python 3 is not found, CMake does not add them, and only `version` runs.

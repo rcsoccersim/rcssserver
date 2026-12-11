@@ -32,6 +32,31 @@
 #include <cstring>
 #include <cstdlib>
 
+namespace {
+
+/*!
+  \brief whether a color line or a pixel line has only the printable ASCII
+  characters (0x20 to 0x7E) and tab, so that it breaks neither the lines of
+  the S-expression game log nor the strings of JSON
+  (docs/plan/2026-12-09-01_reported-issues.md D3, S8)
+ */
+bool
+is_xpm_text( const char * str )
+{
+    for ( const char * p = str; *p; ++p )
+    {
+        const unsigned char u = static_cast< unsigned char >( *p );
+        if ( u != '\t'
+             && ( u < 0x20 || 0x7e < u ) )
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+}
+
 XPMHolder::XPMHolder( const char * str )
     : M_width( 0 ),
       M_height( 0 ),
@@ -80,7 +105,8 @@ XPMHolder::XPMHolder( const char * str )
     {
         n_read = 0;
         if ( std::sscanf( cur, " \"%8191[^\"]\" %n ",
-                          buf, &n_read ) != 1 )
+                          buf, &n_read ) != 1
+             || ! is_xpm_text( buf ) )
         {
             // std::cerr << "XPMHolder: Illegal color data"
             //           << std::endl;
@@ -97,7 +123,8 @@ XPMHolder::XPMHolder( const char * str )
     {
         n_read = 0;
         if ( std::sscanf( cur, " \"%8191[^\"]\" %n ",
-                          buf, &n_read ) != 1 )
+                          buf, &n_read ) != 1
+             || ! is_xpm_text( buf ) )
         {
             // std::cerr << "XPMHolder: Illegal pixel data line"
             //           << std::endl;

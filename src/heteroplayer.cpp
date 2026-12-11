@@ -39,7 +39,6 @@
 #include "playerparam.h"
 #include "utility.h"
 
-#include <iomanip>
 #include <random>
 
 #ifdef HAVE_ARPA_INET_H
@@ -356,7 +355,7 @@ to_json_member( std::ostream & os,
                 const std::string & name,
                 const T & value )
 {
-    os << std::quoted( name ) << ':' << value;
+    os << json_quoted( name ) << ':' << value;
 }
 
 }

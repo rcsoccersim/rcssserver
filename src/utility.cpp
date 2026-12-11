@@ -44,6 +44,7 @@
 #include "utility.h"
 
 #include <iostream>
+#include <ostream>
 #include <cstdlib>
 #include <ctime>
 
@@ -239,4 +240,46 @@ tildeExpand( const std::string & path_name )
     return new_path;
 
 #endif
+}
+
+std::ostream &
+operator<<( std::ostream & os,
+            const JSONQuoted & quoted )
+{
+    static const char hex[] = "0123456789abcdef";
+
+    os.put( '"' );
+
+    // The characters that need no escape are written in runs.
+    const char * run = quoted.str.data();
+    const char * const end = run + quoted.str.size();
+    for ( const char * p = run; p != end; ++p )
+    {
+        const unsigned char u = static_cast< unsigned char >( *p );
+        if ( u >= 0x20 && u != '"' && u != '\\' )
+        {
+            continue;
+        }
+
+        os.write( run, p - run );
+        run = p + 1;
+
+        switch ( u ) {
+        case '"': os << "\\\""; break;
+        case '\\': os << "\\\\"; break;
+        case '\b': os << "\\b"; break;
+        case '\f': os << "\\f"; break;
+        case '\n': os << "\\n"; break;
+        case '\r': os << "\\r"; break;
+        case '\t': os << "\\t"; break;
+        default:
+            os << "\\u00" << hex[u >> 4] << hex[u & 0x0f];
+            break;
+        }
+    }
+    os.write( run, end - run );
+
+    os.put( '"' );
+
+    return os;
 }
