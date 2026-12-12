@@ -13,6 +13,8 @@ For further reading, please check [the user's manual](https://rcsoccersim.readth
 
 rcssserver is written in C++20. It is built with [CMake](https://cmake.org/), and needs [Boost](https://www.boost.org/) (only its headers are used), bison, flex and zlib. [docs/build.md](docs/build.md#requirements) lists their versions.
 
+On Windows, rcssserver is built and run in Ubuntu on WSL2: [docs/windows.md](docs/windows.md) is a tutorial, step by step, for those who are new to WSL and Ubuntu.
+
 First, install the tools and libraries. On Ubuntu:
 
 ```bash

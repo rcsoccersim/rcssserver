@@ -48,15 +48,7 @@
 #include <cassert>
 #include <cstdlib>
 
-#ifdef __CYGWIN__
-// cygwin is not win32
-#elif defined(_WIN32) || defined(__WIN32__) || defined (WIN32)
-#define RCSS_WIN
-#endif
-
-#ifndef RCSS_WIN
 #include <unistd.h> // close()
-#endif
 
 namespace {
 
@@ -69,15 +61,9 @@ roundint( const double & value )
 
 }
 
-#if defined(RCSS_WIN) || defined(__CYGWIN__)
-const std::string PlayerParam::CONF_DIR = "."; //"~\\.rcssserver\\";
-const std::string PlayerParam::PLAYER_CONF = "player.conf";
-const std::string PlayerParam::OLD_PLAYER_CONF = "rcssserver-player.conf";
-#else
 const std::string PlayerParam::CONF_DIR = "~/.rcssserver/";
 const std::string PlayerParam::PLAYER_CONF = "player.conf";
 const std::string PlayerParam::OLD_PLAYER_CONF = "~/.rcssserver-player.conf";
-#endif
 
 const int PlayerParam::DEFAULT_PLAYER_TYPES = 18; // [12.0.0] 7 -> 18
 const int PlayerParam::DEFAULT_SUBS_MAX = 3;
@@ -218,7 +204,6 @@ PlayerParam::init( rcss::conf::Builder * parent )
 void
 PlayerParam::convertOldConf( const std::string & new_conf )
 {
-#ifndef RCSS_WIN
     if ( std::filesystem::exists( tildeExpand( PlayerParam::OLD_PLAYER_CONF ) )
          && ! std::filesystem::exists( tildeExpand( new_conf ) )
          && std::system( "which awk > /dev/null 2>&1" ) == 0 )
@@ -254,7 +239,6 @@ PlayerParam::convertOldConf( const std::string & new_conf )
             std::cout << "Conversion failed\n";
         }
     }
-#endif // not win32
 }
 
 

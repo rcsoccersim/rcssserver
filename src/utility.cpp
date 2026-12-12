@@ -49,6 +49,8 @@
 #include <ctime>
 
 #include <sys/types.h>
+#include <pwd.h> // getpwnam, getpwuid
+#include <unistd.h> // getuid
 
 //#include "random.h"
 /*
@@ -106,139 +108,55 @@
  *Part:     Tilde Expand
  *==================================================================
  */
-// This will expand ~ and ~user at the beginning of the path specified
-// in path_name.  No attempt is made to check or or canonize the path.
-//
-// Throws when an OS API gives us something unusable like a NULL pointer.
-
-#if defined(_WIN32) || defined(__WIN32__) || defined (WIN32) || defined(__CYGWIN__)
-#  ifndef __CYGWIN__
-#    define RCSS_WIN
-#  endif
-#  ifndef _WIN32_IE
-#    define _WIN32_IE 0x0400
-#  endif
-#  ifndef _WIN32_WINDOWS
-#    define _WIN32_WINDOWS 0x0490
-#  endif
-//#  include <windows.h>
-#  include <shlobj.h>
-//#  include <stdio.h>
-#else
-#  include <pwd.h> // getpwnam
-#endif
+// Expand ~ and ~user at the start of path_name, as a shell does
+// (docs/plan/2026-12-12-00_windows-wsl2.md D1, S6):
+// - ~ and ~/... by $HOME if it is set and not empty, otherwise by the
+//   home directory of the entry of passwd of the user of the process;
+// - ~user and ~user/... by the home directory of the entry of passwd
+//   of user.
+// The path is returned as it is if it does not start with ~, or if no
+// home directory is found. No attempt is made to check or canonize the
+// path.
 
 std::string
 tildeExpand( const std::string & path_name )
 {
-#ifdef __CYGWIN__
-
-    std::string new_path = path_name;
-    std::replace( new_path.begin(), new_path.end(), '\\', '/' );
-
-    // There must be a ~ at the start of the path for a valid
-    // expansioin.
-    if ( new_path.length() == 0
-         || new_path[0] != '~' )
-    {
-        return new_path;
-    }
-
-    if ( new_path.length() == 1
-         || new_path[1] == '/' )
-    {
-        char szpath[MAX_PATH];
-        if ( SHGetSpecialFolderPath( nullptr, szpath, CSIDL_PERSONAL, TRUE ) )
-        {
-            std::string userdir = szpath;
-            std::replace( userdir.begin(), userdir.end(), '\\', '/' );
-            return userdir + new_path.substr( 1 );
-        }
-    }
-
-    return new_path;
-
-#elif defined(RCSS_WIN)
-
-    // There must be a ~ at the start of the path for a valid
-    // expansioin.
-    if ( path_name.length() == 0
+    if ( path_name.empty()
          || path_name[0] != '~' )
     {
         return path_name;
     }
 
-    if ( path_name.length() == 1
-         || path_name[1] == '\\' )
+    // The user name ends at the first '/', or at the end of the path.
+    std::string::size_type user_end = path_name.find( '/' );
+    if ( user_end == std::string::npos )
     {
-        char szpath[MAX_PATH];
-        if ( SHGetSpecialFolderPath( nullptr, szpath, CSIDL_PERSONAL, TRUE ) )
-        {
-            return szpath + path_name.substr( 1 );
-        }
+        user_end = path_name.length();
     }
+    const std::string username = path_name.substr( 1, user_end - 1 );
 
-    return path_name;
-
-#else
-
-    // There must be a ~ at the start of the path for a valid
-    // expansioin.
-    if ( path_name.length() == 0
-         || path_name[0] != '~' )
+    const char * home = nullptr;
+    if ( username.empty() )
     {
-        return path_name;
-    }
-
-    std::string new_path;  // Used to store the new ~ expanded path.
-    std::string username;  // Used to store user name of interest.
-
-    if ( path_name.length() == 1
-         || path_name[1] == '/' )
-    {
-        // Get the current user.
-        const char * err = std::getenv( "USER" );
-        if ( ! err )
+        home = std::getenv( "HOME" );
+        if ( ! home || home[0] == '\0' )
         {
-            // On Windows USERNAME is used instead
-            err = std::getenv( "USERNAME" );
-            if ( ! err )
-            {
-                return path_name;
-            }
+            const struct passwd * pwd_entry = getpwuid( getuid() );
+            home = ( pwd_entry ? pwd_entry->pw_dir : nullptr );
         }
-
-        username = err;
-        // if succeeded, remove the tilde
-        new_path = path_name.substr( 1 );
     }
     else
     {
-        // Fish out the user name from path_name and remove it
-        // from new_path.
-        std::string::size_type user_end = path_name.find( '/' );
-        if ( user_end == std::string::npos )
-        {
-            // No / so whole path must be the username.
-            user_end = path_name.length();
-        }
-        username = path_name.substr( 1, user_end - 1 );
-        new_path = path_name.substr( user_end );
+        const struct passwd * pwd_entry = getpwnam( username.c_str() );
+        home = ( pwd_entry ? pwd_entry->pw_dir : nullptr );
     }
 
-    // Get the passwd file entry for the user and place their home
-    // directory path at the start of newPath.
-    struct passwd * pwd_entry = getpwnam( username.c_str() );
-    if ( ! pwd_entry )
+    if ( ! home || home[0] == '\0' )
     {
         return path_name;
     }
 
-    new_path.insert( 0, pwd_entry->pw_dir );
-
-    return new_path;
-
-#endif
+    return home + path_name.substr( user_end );
 }
 
 std::ostream &

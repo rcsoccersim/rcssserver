@@ -481,10 +481,6 @@ protected:
 
 private:
 
-
-    bool parseCommand( const char * command );
-    int parseEar( const char * command );
-
     /** PlayerCommands */
     void dash( double power ) override;
     void dash( double power, double dir ) override;

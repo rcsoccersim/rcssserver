@@ -50,6 +50,12 @@
   * In sync mode, the server no longer runs a busy loop while it waits
     for (done), and SIGINT, SIGTERM and SIGHUP end it at once.
 
+  * ~ at the start of a path, e.g. of the configuration directory
+    ~/.rcssserver, is now expanded by $HOME, as a shell does. If HOME
+    is not set or is empty, the home directory of the user of the
+    process is used. Before, ~ was expanded to the home directory of
+    $USER (or $USERNAME), and was not expanded if neither was set.
+
   * Fix a crash after sending to a client failed: the server could
     write to a deleted stream in the same cycle. In 19.0.0, this
     happened at kick off with a player that enabled compression.
@@ -97,6 +103,12 @@
 
   * A compiler that supports C++20 is now required, by both CMake and
     configure: e.g. GCC 11 or later.
+
+  * The code for Windows and Cygwin is removed: rcssserver was no
+    longer built on them, and the code was not tested. On Windows,
+    rcssserver is built and run on WSL2, as on Ubuntu: docs/windows.md
+    tells how, step by step. The source of the MySQL saver
+    (src/mysqlsaver.cpp), which no build compiles, is removed too.
 
   * Changes of the CMake build:
     - CMake 3.22 or later is required.

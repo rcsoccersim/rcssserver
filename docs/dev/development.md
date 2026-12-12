@@ -71,7 +71,7 @@ python3 test/smoke_test.py rcssclient build/rcssserver 17000 build/rcssclient
 ```
 
 - The arguments are the test, the server, the base port, and `rcssclient` for the test of `rcssclient`. Any base port works whose four ports from it are free.
-- The server runs in a temporary directory, which is also its `RCSS_CONF_DIR`. It listens on the base port (`server::port`), the base port + 1 (`server::coach_port`) and + 2 (`server::olcoach_port`); the tests of TCP and WebSocket use + 3.
+- The server runs in a temporary directory, which is also its `RCSS_CONF_DIR`; in the test `home`, `RCSS_CONF_DIR` is not set, and `HOME` is a directory in it. It listens on the base port (`server::port`), the base port + 1 (`server::coach_port`) and + 2 (`server::olcoach_port`); the tests of TCP and WebSocket use + 3.
 - The test knows that the server is ready when it replies to the init of a player over UDP, which the test sends again and again. The line "Hit CTRL-C to exit" is not used: it is not flushed when the output goes to a file.
 - The server is stopped by SIGINT, and must exit with 0 within 10 seconds.
 - If the test fails, it prints the last lines of the output of the server, and keeps the temporary directory. If it passes, the directory is removed.

@@ -25,15 +25,21 @@ json_strings
             protocol and the JSON game log. An online coach sends team
             graphics: the one with a tab is accepted, and the ones with a
             control character and with a byte from 0x80 are rejected.
+home        rcssserver runs without RCSS_CONF_DIR, with HOME set to a
+            directory in the temporary directory, and without USER and
+            USERNAME. It writes server.conf, player.conf and CSVSaver.conf
+            into $HOME/.rcssserver, and makes no directory named ~.
 
 The server runs in a temporary directory, which is also its configuration
-directory (RCSS_CONF_DIR), so that ~/.rcssserver is not touched. It uses the
-ports from <base port> to <base port> + 3: UDP for players, offline coaches
-and online coaches, and TCP or WebSocket for the test of each. The
+directory (RCSS_CONF_DIR), so that ~/.rcssserver is not touched; in the test
+home, its configuration directory is ~/.rcssserver in a temporary HOME. It
+uses the ports from <base port> to <base port> + 3: UDP for players, offline
+coaches and online coaches, and TCP or WebSocket for the test of each. The
 temporary directory is removed if the test passes, and kept otherwise.
 
 Only the standard library of Python 3 is used.
-(docs/plan/2026-12-08-00_dev-environment.md, D6, D14 and D15)
+(docs/plan/2026-12-08-00_dev-environment.md, D6, D14 and D15; the test home:
+docs/plan/2026-12-12-00_windows-wsl2.md, S7)
 """
 
 import base64
@@ -63,10 +69,19 @@ class Failure(Exception):
 class Server:
     """rcssserver in a temporary directory"""
 
-    def __init__(self, binary, base, workdir, extra=()):
+    def __init__(self, binary, base, workdir, extra=(), home=None):
+        """The configuration directory is workdir (RCSS_CONF_DIR), or with
+        home, ~/.rcssserver with HOME set to home, and without USER and
+        USERNAME (the test home)."""
         self.workdir = workdir
         self.stdout_path = os.path.join(workdir, 'stdout.txt')
-        env = dict(os.environ, RCSS_CONF_DIR=workdir)
+        env = dict(os.environ)
+        if home is None:
+            env['RCSS_CONF_DIR'] = workdir
+        else:
+            for name in ('RCSS_CONF_DIR', 'USER', 'USERNAME'):
+                env.pop(name, None)
+            env['HOME'] = home
         args = [binary,
                 'server::port=%d' % base,
                 'server::coach_port=%d' % (base + 1),
@@ -530,6 +545,29 @@ def test_json_strings(server_binary, base, workdir, _args):
     print('the game log: server::ws_allowed_origins, and the team graphic (0 0) only')
 
 
+def test_home(server_binary, base, workdir, _args):
+    # (docs/plan/2026-12-12-00_windows-wsl2.md, S7) Without USER and
+    # USERNAME, rcssserver before the plan did not expand ~, and made a
+    # directory named ~ in its working directory; with them, it used the
+    # real home directory.
+    home = os.path.join(workdir, 'home')
+    os.mkdir(home)
+    server = Server(server_binary, base, workdir, home=home)
+    try:
+        print('UDP:', udp_init(server, base, 'SmokeTest'))
+        server.stop()
+    finally:
+        server.kill()
+    conf_dir = os.path.join(home, '.rcssserver')
+    names = ['server.conf', 'player.conf', 'CSVSaver.conf']
+    missing = [n for n in names if not os.path.isfile(os.path.join(conf_dir, n))]
+    if missing:
+        raise Failure('not in %s: %s' % (conf_dir, ', '.join(missing)))
+    if os.path.exists(os.path.join(workdir, '~')):
+        raise Failure('a directory named ~ is made in %s' % workdir)
+    print('$HOME/.rcssserver:', ', '.join(names))
+
+
 TESTS = {
     'start_stop': test_start_stop,
     'rcssclient': test_rcssclient,
@@ -537,6 +575,7 @@ TESTS = {
     'websocket': test_websocket,
     'monitor_commands': test_monitor_commands,
     'json_strings': test_json_strings,
+    'home': test_home,
 }
 
 

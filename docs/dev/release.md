@@ -29,7 +29,7 @@ Check these in this order at every official release.
 - **The copyright**: the message `Copyright` in `src/version.h`, which the server prints at its start. Check whether it should have the year of the release.
 - `NEWS`: the header `[X.Y.Z]` of the first section, and whether the changes are all there. `make dist` checks that the first 15 lines of `NEWS` have the version (`check-news`).
 - `ChangeLog`: an entry with the date of the release, in the same form as the entries before (the date, the name, the files, the version).
-- `README.md` and `docs/build.md`: whether the requirements and the steps are current.
+- `README.md`, `docs/build.md` and `docs/windows.md`: whether the requirements and the steps are current. The command of `apt` that installs the dependencies is the same in the three (`docs/windows.md` installs `git` by a command of its own).
 
 ## 3. Checking
 
