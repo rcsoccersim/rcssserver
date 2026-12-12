@@ -20,6 +20,7 @@ It can also be built with autotools (`./configure`), the build system of the pas
 | autoconf, automake, libtool | | Only to build with autotools from the repository. The tarball of a release has `configure` |
 
 rcssserver is developed and tested on Ubuntu 22.04 or later.
+On Windows, it is built and run in Ubuntu on WSL2: [docs/windows.md](windows.md) tells how, step by step.
 Other systems are not tested. For macOS, [the steps below](#macos-not-supported) are for reference only: macOS is not supported.
 
 ## Installing the dependencies
@@ -33,6 +34,7 @@ sudo apt install build-essential cmake bison flex libfl-dev libboost-dev zlib1g-
 `libfl-dev` has `FlexLexer.h`; the package `flex` only recommends it.
 Python 3 for the tests is installed on Ubuntu by default.
 To build with autotools from the repository, also install `autoconf`, `automake` and `libtool`.
+On Windows, install them in Ubuntu on WSL2 ([docs/windows.md](windows.md#4-building-and-installing-rcssserver)).
 
 ### macOS (not supported)
 
