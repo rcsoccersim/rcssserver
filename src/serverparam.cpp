@@ -55,15 +55,7 @@
 #include <cstring>
 #include <cstdlib>
 
-#ifdef __CYGWIN__
-// cygwin is not win32
-#elif defined(_WIN32) || defined(__WIN32__) || defined (WIN32)
-#define RCSS_WIN
-#endif
-
-#ifndef RCSS_WIN
 #include <unistd.h> // close()
-#endif
 
 namespace {
 
@@ -218,30 +210,18 @@ const double ServerParam::WIND_WEIGHT = 10000.0;
 const double ServerParam::OFFSIDE_ACTIVE_AREA_SIZE = 2.5;
 const double ServerParam::OFFSIDE_KICK_MARGIN = 9.15;
 
-#if defined(RCSS_WIN) || defined(__CYGWIN__)
-const std::string ServerParam::LANDMARK_FILE = "rcssserver-landmark.xml";
-const std::string ServerParam::CONF_DIR = ".";  //"~\\.rcssserver\\";
-const std::string ServerParam::SERVER_CONF = "server.conf";
-const std::string ServerParam::OLD_SERVER_CONF = "rcssserver-server.conf";
-#else
 const std::string ServerParam::LANDMARK_FILE = "~/.rcssserver-landmark.xml";
 const std::string ServerParam::CONF_DIR = "~/.rcssserver/";
 const std::string ServerParam::SERVER_CONF = "server.conf";
 const std::string ServerParam::OLD_SERVER_CONF = "~/.rcssserver-server.conf";
-#endif
 
 const int ServerParam::SEND_COMMS = false;
 
 const int ServerParam::TEXT_LOGGING = true;
 const int ServerParam::GAME_LOGGING = true;
 const int ServerParam::GAME_LOG_VERSION = DEFAULT_REC_VERSION;
-#ifdef RCSS_WIN
-const std::string ServerParam::TEXT_LOG_DIR = ".\\";
-const std::string ServerParam::GAME_LOG_DIR = ".\\";
-#else
 const std::string ServerParam::TEXT_LOG_DIR = "./";
 const std::string ServerParam::GAME_LOG_DIR = "./";
-#endif
 const std::string ServerParam::TEXT_LOG_FIXED_NAME = "rcssserver";
 const std::string ServerParam::GAME_LOG_FIXED_NAME = "rcssserver";
 const int ServerParam::TEXT_LOG_FIXED = false;
@@ -256,11 +236,7 @@ const int ServerParam::GAME_LOG_COMPRESSION = 0;
 const bool ServerParam::PROFILE = false;
 
 const int ServerParam::KAWAY_LOGGING = true;
-#ifdef RCSS_WIN
-const std::string ServerParam::KAWAY_LOG_DIR = ".\\";
-#else
 const std::string ServerParam::KAWAY_LOG_DIR = "./";
-#endif
 const std::string ServerParam::KAWAY_LOG_FIXED_NAME = "rcssserver";
 const int ServerParam::KAWAY_LOG_FIXED = false;
 const int ServerParam::KAWAY_LOG_DATED = true;
@@ -503,7 +479,6 @@ ServerParam::init( const int & argc,
 void
 ServerParam::convertOldConf( const std::string & new_conf )
 {
-#ifndef RCSS_WIN
     if ( std::filesystem::exists( tildeExpand( OLD_SERVER_CONF ) )
          && ! std::filesystem::exists( tildeExpand( new_conf ) )
          && std::system( "which awk > /dev/null 2>&1" ) == 0 )
@@ -539,7 +514,6 @@ ServerParam::convertOldConf( const std::string & new_conf )
             std::cout << "Conversion failed\n";
         }
     }
-#endif // not win32
 }
 
 void

@@ -98,6 +98,12 @@
   * A compiler that supports C++20 is now required, by both CMake and
     configure: e.g. GCC 11 or later.
 
+  * The code for Windows and Cygwin is removed: rcssserver no longer
+    built on them, and the code was not tested. On Windows, rcssserver
+    is built and run on WSL2, as on Ubuntu. The source of the MySQL
+    saver (src/mysqlsaver.cpp), which no build compiles, is removed
+    too.
+
   * Changes of the CMake build:
     - CMake 3.22 or later is required.
     - The default install prefix is ~/.local instead of /usr/local, so

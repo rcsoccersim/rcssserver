@@ -49,6 +49,7 @@
 #include <ctime>
 
 #include <sys/types.h>
+#include <pwd.h> // getpwnam
 
 //#include "random.h"
 /*
@@ -111,77 +112,9 @@
 //
 // Throws when an OS API gives us something unusable like a NULL pointer.
 
-#if defined(_WIN32) || defined(__WIN32__) || defined (WIN32) || defined(__CYGWIN__)
-#  ifndef __CYGWIN__
-#    define RCSS_WIN
-#  endif
-#  ifndef _WIN32_IE
-#    define _WIN32_IE 0x0400
-#  endif
-#  ifndef _WIN32_WINDOWS
-#    define _WIN32_WINDOWS 0x0490
-#  endif
-//#  include <windows.h>
-#  include <shlobj.h>
-//#  include <stdio.h>
-#else
-#  include <pwd.h> // getpwnam
-#endif
-
 std::string
 tildeExpand( const std::string & path_name )
 {
-#ifdef __CYGWIN__
-
-    std::string new_path = path_name;
-    std::replace( new_path.begin(), new_path.end(), '\\', '/' );
-
-    // There must be a ~ at the start of the path for a valid
-    // expansioin.
-    if ( new_path.length() == 0
-         || new_path[0] != '~' )
-    {
-        return new_path;
-    }
-
-    if ( new_path.length() == 1
-         || new_path[1] == '/' )
-    {
-        char szpath[MAX_PATH];
-        if ( SHGetSpecialFolderPath( nullptr, szpath, CSIDL_PERSONAL, TRUE ) )
-        {
-            std::string userdir = szpath;
-            std::replace( userdir.begin(), userdir.end(), '\\', '/' );
-            return userdir + new_path.substr( 1 );
-        }
-    }
-
-    return new_path;
-
-#elif defined(RCSS_WIN)
-
-    // There must be a ~ at the start of the path for a valid
-    // expansioin.
-    if ( path_name.length() == 0
-         || path_name[0] != '~' )
-    {
-        return path_name;
-    }
-
-    if ( path_name.length() == 1
-         || path_name[1] == '\\' )
-    {
-        char szpath[MAX_PATH];
-        if ( SHGetSpecialFolderPath( nullptr, szpath, CSIDL_PERSONAL, TRUE ) )
-        {
-            return szpath + path_name.substr( 1 );
-        }
-    }
-
-    return path_name;
-
-#else
-
     // There must be a ~ at the start of the path for a valid
     // expansioin.
     if ( path_name.length() == 0
@@ -237,8 +170,6 @@ tildeExpand( const std::string & path_name )
     new_path.insert( 0, pwd_entry->pw_dir );
 
     return new_path;
-
-#endif
 }
 
 std::ostream &

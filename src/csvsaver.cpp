@@ -36,12 +36,6 @@
 #include <ctime>
 #include <cassert>
 
-#ifdef __CYGWIN__
-// cygwin is not win32
-#elif defined(_WIN32) || defined(__WIN32__) || defined (WIN32)
-#define RCSS_WIN
-#endif
-
 const std::string CSVSaver::NAME = "CSVSaver";
 
 CSVSaverParam &
@@ -81,12 +75,7 @@ CSVSaverParam::init( rcss::conf::Builder * parent )
         return false;
     }
 
-#if defined(RCSS_WIN) || defined(__CYGWIN__)
-    //std::string conf_dir = "~\\.rcssserver\\";
-    std::string conf_dir = ".";
-#else
     std::string conf_dir = "~/.rcssserver";
-#endif
     const char * env_conf_dir = std::getenv( "RCSS_CONF_DIR" );
     if ( env_conf_dir )
     {
