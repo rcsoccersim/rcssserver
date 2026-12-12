@@ -146,10 +146,11 @@ The tests are:
 | `smoke_websocket` | A player connects over WebSocket |
 | `smoke_monitor_commands` | In the coach mode, a monitor with the JSON protocol: the commands with a side or a uniform number out of range get `(error illegal_command_form)` and change nothing, and `dispcard` and `change_player_type` are done |
 | `smoke_json_strings` | A string server parameter with control characters, given in a configuration file, is the same in the JSON monitor protocol and in the JSON game log, and the team graphics of an online coach with a control character or a byte from 0x80 get `(error invalid_xpm_data)` |
+| `smoke_home` | Without `RCSS_CONF_DIR`, and with `HOME` set to a temporary directory, the server creates its configuration files in `$HOME/.rcssserver`: `~` is expanded by `$HOME` |
 | `smoke_rcssclient` | `rcssclient` connects (unless `ENABLE_RCSSCLIENT` is off) |
 
 - The smoke tests are written in Python 3. If Python 3 is not found, CMake does not add them, and only `version` runs.
-- Each smoke test runs the server with its own ports (given in `test/CMakeLists.txt`, away from the default ports 6000 to 6002), and with its configuration files in a temporary directory, so that the tests do not touch `~/.rcssserver`, and they can run at the same time (`ctest -j`).
+- Each smoke test runs the server with its own ports (given in `test/CMakeLists.txt`, away from the default ports 6000 to 6002), and with its configuration files in a temporary directory (`RCSS_CONF_DIR`, or `.rcssserver` in a temporary `HOME` in `smoke_home`), so that the tests do not touch `~/.rcssserver`, and they can run at the same time (`ctest -j`).
 - A smoke test that fails prints the output of the server, and keeps its temporary directory.
 
 ### Creating the source tarball
