@@ -124,6 +124,7 @@ Both build systems list the files. A file added to one must be added to the othe
 - The version is in `CMakeLists.txt` (`project(RCSSServer VERSION X.Y.Z)`) and in `configure.ac` (`AC_INIT`). Keep them the same: the test `version` fails otherwise.
 - `make dist` checks that the first 15 lines of `NEWS` have the version (`check-news`), and so does the test `version`. While the next version is developed, the version files keep the version of the last release, and the header of the first section of `NEWS` has it: `[<next version>] (not released yet; the changes since <last version>)`.
 - The minimum versions of CMake and Boost are in `CMakeLists.txt` (`cmake_minimum_required` and `find_package(Boost)`) and in the table of the requirements of [docs/build.md](../build.md#requirements). Change them together.
+- The C++ standard and its mode are in `CMakeLists.txt` (`CMAKE_CXX_STANDARD`, and `CMAKE_CXX_EXTENSIONS` off) and in `configure.ac` (`AX_CXX_COMPILE_STDCXX` with `noext`). Both builds compile with `-std=c++20` (ISO C++20), not with `-std=gnu++20` (the GNU dialect). Change them together.
 - Write a change that the users see in the first section of `NEWS`, in the same commit as the change.
 - [release.md](release.md) has the steps of a release: the version, the sonames of the libraries, the copyright, the tag and the tarball.
 

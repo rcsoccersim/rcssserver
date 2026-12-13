@@ -12,9 +12,12 @@ endif()
 project(RCSSServer VERSION 19.0.0)
 
 # C++20 for std::endian and std::bit_cast of <bit>
-# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1)
+# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1), in ISO C++20
+# (-std=c++20), not in the GNU dialect (-std=gnu++20), as configure.ac
+# asks by noext (docs/plan/2026-12-12-01_cmake-cxx-extensions.md, D1)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)

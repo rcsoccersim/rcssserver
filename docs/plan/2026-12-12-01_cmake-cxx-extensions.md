@@ -3,7 +3,7 @@
 | Item | Content |
 |---|---|
 | Created | 2026-12-12 |
-| Last updated | 2026-12-12 |
+| Last updated | 2026-12-13 |
 | Target | rcssserver develop (6539025) |
 | Branch | `fix/cmake-cxx-extensions` (from develop; Hidehisa creates it on GitHub) |
 | Plan ID | SRV-06 |
@@ -14,7 +14,7 @@
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | -std=c++20 in the CMake build (§4.1; D1, D2, S1–S3, S5) | — | https://github.com/rcsoccersim/rcssserver/issues/187 |
+| 1 | -std=c++20 in the CMake build (§4.1; D1, D2, S1–S3, S5) | 4.1.2 (2026-12-13) | https://github.com/rcsoccersim/rcssserver/issues/187 |
 
 ## 1. Purpose and policy
 
@@ -68,6 +68,17 @@ On develop 6539025:
 - `docs/dev/development.md`: the item in Versions (S3).
 - NEWS is not changed (D2).
 
+#### 4.1.2 Implementation (2026-12-13)
+
+- `CMakeLists.txt`: `set(CMAKE_CXX_EXTENSIONS OFF)` after `CMAKE_CXX_STANDARD_REQUIRED`. The comment above the three lines says ISO C++20 (`-std=c++20`), not the GNU dialect (`-std=gnu++20`), as `configure.ac` asks by `noext`, and points to D1 of this plan besides D1 of `docs/plan/2026-12-11-00_cxx20-byte-order.md` (D1, S1).
+- `configure.ac`: the comment says ISO C++20 (`-std=c++20`, `noext`), as `CMAKE_CXX_STANDARD` and `CMAKE_CXX_EXTENSIONS` of `CMakeLists.txt`, and points to D1 of this plan too. `AX_CXX_COMPILE_STDCXX` is not changed (S2).
+- `docs/dev/development.md` (Versions): an item that the C++ standard and its mode are in `CMakeLists.txt` (`CMAKE_CXX_STANDARD`, and `CMAKE_CXX_EXTENSIONS` off) and in `configure.ac` (`AX_CXX_COMPILE_STDCXX` with `noext`), that both builds compile with `-std=c++20`, and that they are changed together (S3).
+- NEWS is not changed (D2).
+- Checked before the commit, on Ubuntu 24.04 (GCC 13.3, CMake 3.28):
+  - The CMake build of Release, as in the CI, in the scratchpad: all the 107 commands of `compile_commands.json` have `-std=c++20`, the compiler gives no warning, and `ctest` passes the 8 tests.
+  - The CMake build of Debug in `build`, rebuilt from the start: all the 107 commands have `-std=c++20`, and `ctest` passes the 8 tests. The only warnings are the two `-Wfree-nonheap-object` in the parsers that bison generates, which `docs/dev/todo.md` has.
+  - In a copy of the working tree: `./bootstrap` warns only on lines of `configure.ac` that this Phase does not change (`AC_PROG_LEX`, the escaped quotes and `AC_PROG_LIBTOOL`). `./configure` adds `-std=c++20`, as before (`CXX = g++ -std=c++20`), and `make distcheck` passes with no warning of the compiler.
+
 ## 5. Phases
 
 | # | Work | Completion criteria |
@@ -107,3 +118,10 @@ Next: Hidehisa reviews the plan. Then the plan Issue, which is also the Issue of
 - Assigned the plan ID SRV-06, and created the plan Issue (https://github.com/rcsoccersim/rcssserver/issues/187 ) in the Project. The plan has one Phase only, so the plan Issue is also the Issue of Phase 1, and there is no sub-Issue. No follow-up in another repository is needed (§1).
 
 Next: Phase 1 (§4.1), after Hidehisa confirms its start.
+
+### 2026-12-13: Phase 1
+
+- Implemented §4.1 (4.1.2): `CMAKE_CXX_EXTENSIONS OFF` in `CMakeLists.txt`, the comments of `CMakeLists.txt` and `configure.ac`, and the item in `docs/dev/development.md`. NEWS is not changed (D2).
+- Checked locally: the CMake builds of Release and Debug compile all the 107 sources with `-std=c++20` with no new warning, and `ctest` passes the 8 tests. `make distcheck` passes in a copy of the working tree (4.1.2).
+
+Next: push, and watch the CI. Then Hidehisa confirms Phase 1, and the pull request into develop.
