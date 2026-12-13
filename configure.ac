@@ -111,8 +111,9 @@ AC_SUBST(LIBTOOL_DEPS)
 # check C++
 ##################################################
 
-# C++20, as CMAKE_CXX_STANDARD of CMakeLists.txt
-# (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1 and S4)
+# C++20 (docs/plan/2026-12-11-00_cxx20-byte-order.md, D1 and S4), in ISO
+# C++20 (-std=c++20, noext), as CMAKE_CXX_STANDARD and CMAKE_CXX_EXTENSIONS
+# of CMakeLists.txt (docs/plan/2026-12-12-01_cmake-cxx-extensions.md, D1)
 AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
 
 ##################################################
